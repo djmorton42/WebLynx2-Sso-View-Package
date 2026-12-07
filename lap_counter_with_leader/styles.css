@@ -93,6 +93,7 @@ body {
 }
 
 .lap-counter-card {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,6 +118,24 @@ body {
   text-align: center;
   line-height: 1;
   white-space: nowrap;
+  /* Stroke behind the fill, so the outline sits outside the digit (stroke set by the script). */
+  paint-order: stroke fill;
+}
+
+/* Small "LANE 3" in the card corner, sized by the script from the row height. */
+.lane-label {
+  position: absolute;
+  top: 0.35em;
+  left: 0.6em;
+  font-size: var(--lane-label-size, 20px);
+  font-weight: bold;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.hide-lane-labels .lane-label {
+  display: none;
 }
 
 /* Before the start of a half-lap race: "13" with a raised "1/2" beside it. */

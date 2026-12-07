@@ -24,6 +24,7 @@
     <!-- HTML5 Template for lap counter cards -->
     <template id="lap-counter-template">
       <div class="lap-counter-card">
+        <div class="lane-label"></div>
         <div class="laps-remaining"></div>
       </div>
     </template>
@@ -51,13 +52,14 @@
       window.addEventListener('resize', fitToWindow);
       fitToWindow();
 
-      // Solid outline from eight text shadows, which every browser draws the same way.
-      function outlineShadow(color, width) {
-        const w = width;
-        const offsets = [[w, 0], [-w, 0], [0, w], [0, -w], [w, w], [-w, -w], [w, -w], [-w, w]];
-        return offsets.map(([x, y]) => `${x}px ${y}px 0 ${color}`).join(', ');
+      // Outline drawn with a text stroke painted behind the fill (paint-order in
+      // styles.css), so only the outer half shows: a visible outline of `width`.
+      function applyOutline(el, color, width) {
+        el.style.webkitTextStrokeColor = color;
+        el.style.setProperty('-webkit-text-stroke-width', `${width * 2}px`);
       }
 
+      // Visible outline width for a given digit size.
       function outlineWidthFor(fontSizePx) {
         return Math.max(2, Math.round(fontSizePx * 0.025));
       }
@@ -83,6 +85,9 @@
           // Regular display - formatLapsDisplay handles showing whole numbers when running
           lapsElement.textContent = formattedLaps;
         }
+
+        // Name the lane too, so skaters can be told apart without relying on color.
+        clone.querySelector('.lane-label').textContent = `LANE ${racer.lane}`;
 
         // Color the numbers in the lane colors; the outline is applied once sizes are known.
         lapsElement.style.color = WebLynx.getLaneColor(config, racer.lane);
@@ -120,6 +125,8 @@
         const rowHeight = Math.min((innerHeight - rowGap * (rowCount - 1)) / rowCount, MAX_ROW_PX);
         grid.style.gridTemplateRows = `repeat(${rowCount}, ${rowHeight}px)`;
 
+        grid.style.setProperty('--lane-label-size', `${Math.max(16, Math.min(32, rowHeight * 0.11))}px`);
+
         let digitSize = Math.min(rowHeight * DIGIT_HEIGHT_RATIO, MAX_DIGIT_PX);
         grid.style.setProperty('--digit-size', `${digitSize}px`);
 
@@ -141,10 +148,10 @@
         const fractionOutline = Math.max(2, Math.round(digitOutline * 0.6));
         numbers.forEach(el => {
           const color = el.dataset.strokeColor;
-          el.style.textShadow = outlineShadow(color, digitOutline);
+          applyOutline(el, color, digitOutline);
           const fraction = el.querySelector('.half-lap-fraction');
           if (fraction) {
-            fraction.style.textShadow = outlineShadow(color, fractionOutline);
+            applyOutline(fraction, color, fractionOutline);
           }
         });
       }
@@ -194,6 +201,8 @@
           const lapCounterGrid = document.getElementById('lap-counter-grid');
           lapCounterGrid.innerHTML = '';
           lapCounterGrid.setAttribute('data-racers', activeRacers.length);
+          const showLaneLabels = !(data.keyValues && data.keyValues['show_lane_labels'] === 'false');
+          lapCounterGrid.classList.toggle('hide-lane-labels', !showLaneLabels);
 
           if (activeRacers.length > 0) {
             // Two columns, only as many rows as the skaters need (up to 10 skaters).
