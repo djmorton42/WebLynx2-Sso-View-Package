@@ -8,3 +8,6 @@ properties:
 - key: show_lane_labels
   type: boolean
   value: true
+- key: lapCounterFinishedText
+  type: string
+  value: '-'
