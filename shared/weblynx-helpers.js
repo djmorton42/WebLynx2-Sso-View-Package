@@ -86,6 +86,36 @@ WebLynx.getStrokeColor = function(config, lane) {
 /** Shown in place of a lap count once a skater has finished, unless a view passes its own. */
 WebLynx.DEFAULT_FINISHED_TEXT = '-';
 
+/**
+ * French text, from shared/french-text.js (load that file before this one).
+ * Returns '' when the file isn't loaded or the entry is empty, so English shows alone.
+ * {n} in the text is replaced with n.
+ */
+WebLynx.fr = function(key, n) {
+  const text = (window.FRENCH_TEXT && window.FRENCH_TEXT[key]) || '';
+  return n === undefined ? text : text.split('{n}').join(String(n));
+};
+
+/** "English · French" on one line, or the English alone when there is no French. */
+WebLynx.bilingual = function(english, key, n) {
+  const french = WebLynx.fr(key, n);
+  return french ? english + ' · ' + french : english;
+};
+
+/**
+ * Fill the French into fixed template text, once on load:
+ *   data-fr="key"        the element's text becomes the French
+ *   data-fr-append="key" " · French" is added after the element's English
+ */
+WebLynx.applyFrenchText = function(root) {
+  (root || document).querySelectorAll('[data-fr]').forEach((el) => {
+    el.textContent = WebLynx.fr(el.dataset.fr);
+  });
+  (root || document).querySelectorAll('[data-fr-append]').forEach((el) => {
+    el.textContent = WebLynx.bilingual(el.textContent, el.dataset.frAppend);
+  });
+};
+
 /** Escape text for safe insertion with innerHTML. */
 WebLynx.escapeHtml = function(text) {
   return String(text)
@@ -227,7 +257,8 @@ WebLynx.isMissingRaceTime = function(timeSpanString) {
  */
 WebLynx.getResultsRowTimeDisplay = function(racer, options) {
   options = options || {};
-  const pendingLabel = options.pendingLabel || 'Pending';
+  const pendingFrench = WebLynx.fr('pending');
+  const pendingLabel = options.pendingLabel || (pendingFrench ? 'Pending\n' + pendingFrench : 'Pending');
 
   if (racer && !WebLynx.isMissingRaceTime(racer.finalTime)) {
     return { text: WebLynx.formatTime(racer.finalTime), pending: false };
@@ -910,10 +941,10 @@ WebLynx.createLapsToGoController = function(options) {
     if (!container || !textEl) return;
 
     if (milestone === 1) {
-      textEl.textContent = 'Bell Lap';
+      textEl.textContent = WebLynx.bilingual('Bell Lap', 'bellLap');
       if (iconEl) iconEl.hidden = false;
     } else {
-      textEl.textContent = milestone + ' Laps to go';
+      textEl.textContent = WebLynx.bilingual(milestone + ' Laps to go', 'lapsToGo', milestone);
       if (iconEl) iconEl.hidden = true;
     }
 
@@ -1473,3 +1504,6 @@ WebLynx._syncAutoUpdateInterval = function() {
   }
   state.scheduleNext();
 };
+
+// Scripts sit at the end of <body>, so the template's fixed text is already there.
+WebLynx.applyFrenchText();

@@ -27,9 +27,9 @@
       </header>
 
       <section class="announcement" aria-live="polite">
-        <span class="announcement-label">Live update</span>
+        <span class="announcement-label" data-fr-append="liveUpdate">Live update</span>
         <div class="announcement-panel">
-          <p class="announcement-message">Track Maintenance in progress...</p>
+          <p class="announcement-message">Track Maintenance in progress...<span class="fr-line" data-fr="trackMaintenance"></span></p>
         </div>
       </section>
 
@@ -78,6 +78,7 @@
       </footer>
     </main>
 
+    <script src="/views/shared/french-text.js"></script>
     <script src="/views/shared/weblynx-helpers.js"></script>
     <script>
       function updateMeetIdentity() {

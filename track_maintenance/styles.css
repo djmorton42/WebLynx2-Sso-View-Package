@@ -242,3 +242,9 @@ body.preview-background {
     transform: translate(-50%, 0);
   }
 }
+
+/* French second line of the message (text from shared/french-text.js) */
+.announcement-message .fr-line {
+  display: block;
+  color: #c4cbd4;
+}
