@@ -1,0 +1,148 @@
+/*
+ * Neo Jr sponsor footer, shared by announcements, track_maintenance and
+ * racing_resumes_shortly. Uses each view's own variables (--ink, --ontario-red,
+ * --partner-height, --footer-safe-x, ...). Logo files in this folder are
+ * pre-sized to the heights below; keep them in step if you resize either.
+ */
+
+.sponsor-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--partner-height);
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 10px var(--footer-safe-x) var(--footer-safe-bottom);
+  background: rgba(var(--ink), 0.94);
+  border-top: 1px solid var(--edge-light);
+  border-bottom: 1px solid var(--edge-dark);
+  box-shadow:
+    0 -4px 16px rgba(0, 0, 0, 0.22),
+    0 0 0 1px var(--panel-ring),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* red speed stripe along the top edge */
+.sponsor-bar::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 34%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ontario-red) 70%, transparent);
+}
+
+.sponsor-heading {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--condensed);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.sponsor-heading--right {
+  text-align: right;
+}
+
+/* second-language line under a heading */
+.sponsor-heading small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted-white);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sponsor-divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 56%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.sponsor-cards {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sponsor-cards li {
+  height: 100px;
+  display: grid;
+  place-items: center;
+  padding: 0 34px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    inset 0 -4px 0 var(--ontario-red);
+}
+
+.sponsor-cards img {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.sponsor-logo--giant-tiger {
+  height: 62px;
+}
+
+.sponsor-logo--st-hubert {
+  height: 86px;
+}
+
+/* Axion: their brand maroon and lettering, both taken from their poster */
+.sponsor-cards li.sponsor-card--axion {
+  padding: 0 30px;
+  background: #4f1d26;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    inset 0 -4px 0 #c79a85;
+}
+
+.axion-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sponsor-logo--axion {
+  height: 46px;
+}
+
+.sponsor-cards img.sponsor-url--axion {
+  width: 184px;
+  height: 12px;
+  filter: none;
+}
+
+.sponsor-host {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 18px;
+}
+
+.sponsor-host img {
+  display: block;
+  height: 88px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sponsor-bar {
+    animation: broadcast-reveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}

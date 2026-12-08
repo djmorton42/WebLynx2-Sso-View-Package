@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8">
     <title>Announcements</title>
-    <link rel="icon" type="image/png" href="/views/announcements/sso-logo.png">
+    <link rel="icon" type="image/png" href="/views/shared/neojr/neojr-logo.png">
     <link rel="stylesheet" href="/views/shared/fonts.css">
     <link rel="stylesheet" href="/views/announcements/styles.css">
+    <link rel="stylesheet" href="/views/shared/neojr/sponsor-bar.css">
   </head>
   <!-- TEMPORARY preview bg: restore class="preview-background" on body to show background.png for local testing. -->
   <body>
@@ -24,8 +25,8 @@
 
           <img
             class="sso-logo"
-            src="/views/announcements/sso-logo.png"
-            alt="Speed Skating Ontario"
+            src="/views/shared/neojr/neojr-logo-header.png"
+            alt="Neo-Junior Championships"
           />
         </div>
       </header>
@@ -39,41 +40,48 @@
         </div>
       </section>
 
-      <footer class="partner-bar">
-        <p class="partner-heading">Thank you to<br />our partners</p>
+      <footer class="sponsor-bar">
+        <p class="sponsor-heading">Thank you to<br />our sponsors</p>
 
-        <div class="partner-divider" aria-hidden="true"></div>
+        <div class="sponsor-divider" aria-hidden="true"></div>
 
-        <ul class="partner-list" aria-label="Event partners">
+        <ul class="sponsor-cards" aria-label="Event sponsors">
           <li>
             <img
-              class="partner-logo partner-logo--cao"
-              src="/views/announcements/sponsors/cao-white.svg"
-              alt="Coaches Association of Ontario"
+              class="sponsor-logo--giant-tiger"
+              src="/views/shared/neojr/giant-tiger.png"
+              alt="Giant Tiger"
             />
           </li>
           <li>
             <img
-              class="partner-logo partner-logo--csi"
-              src="/views/announcements/sponsors/csi-white.svg"
-              alt="Canadian Sport Institute Ontario"
+              class="sponsor-logo--st-hubert"
+              src="/views/shared/neojr/st-hubert.png"
+              alt="St-Hubert"
             />
           </li>
-          <li>
-            <img
-              class="partner-logo partner-logo--nagano"
-              src="/views/announcements/sponsors/nagano-white.png"
-              alt="Nagano"
-            />
-          </li>
-          <li>
-            <img
-              class="partner-logo partner-logo--ontario"
-              src="/views/announcements/sponsors/ontario-white.svg"
-              alt="Government of Ontario"
-            />
+          <li class="sponsor-card--axion">
+            <div class="axion-copy">
+              <img
+                class="sponsor-logo--axion"
+                src="/views/shared/neojr/axion-wordmark.png"
+                alt="Axion Rénovation Construction"
+              />
+              <img
+                class="sponsor-url--axion"
+                src="/views/shared/neojr/axion-url.png"
+                alt="axionconstruction.ca"
+              />
+            </div>
           </li>
         </ul>
+
+        <div class="sponsor-divider" aria-hidden="true"></div>
+
+        <div class="sponsor-host">
+          <p class="sponsor-heading sponsor-heading--right">Hosted by</p>
+          <img src="/views/shared/neojr/concordes.svg" alt="Gloucester Concordes" />
+        </div>
 
         <div class="sponsors-right" hidden>
           <div class="sponsor-title"></div>

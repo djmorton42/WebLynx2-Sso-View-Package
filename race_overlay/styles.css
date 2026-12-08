@@ -1,7 +1,7 @@
 /* Race overlay — placard-themed live race graphics */
 
 :root {
-  --ontario-red: #e21d2f;
+  --ontario-red: #d02030; /* Neo Jr red */
   --ink: 13, 15, 18;
   --white: #f7f8fa;
   --muted-white: #d8dce2;
@@ -71,7 +71,7 @@ body.preview-background {
 .sso-logo img {
   display: block;
   width: auto;
-  height: clamp(76px, 8.2vh, 92px);
+  height: 88px; /* logo files are pre-sized to 230x88 */
   max-width: clamp(160px, 12vw, 230px);
   max-height: calc(var(--header-height) - 8px);
   object-fit: contain;
