@@ -3,6 +3,9 @@
  * racing_resumes_shortly. Uses each view's own variables (--ink, --ontario-red,
  * --partner-height, --footer-safe-x, ...). Logo files in this folder are
  * pre-sized to the heights below; keep them in step if you resize either.
+ *
+ * Left to right: Intact, Gloucester Concordes, Speed Skating Ontario, Axion,
+ * then Ottawa Tourism (lead partner) on its own red block at the right end.
  */
 
 .sponsor-bar {
@@ -13,8 +16,7 @@
   height: var(--partner-height);
   display: flex;
   align-items: center;
-  gap: 36px;
-  padding: 10px var(--footer-safe-x) var(--footer-safe-bottom);
+  padding: 10px 0 var(--footer-safe-bottom) var(--footer-safe-x);
   background: rgba(var(--ink), 0.94);
   border-top: 1px solid var(--edge-light);
   border-bottom: 1px solid var(--edge-dark);
@@ -35,49 +37,18 @@
   background: linear-gradient(90deg, var(--ontario-red) 70%, transparent);
 }
 
-.sponsor-heading {
-  margin: 0;
-  flex-shrink: 0;
-  font-family: var(--condensed);
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-}
-
-.sponsor-heading--right {
-  text-align: right;
-}
-
-/* second-language line under a heading */
-.sponsor-heading small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted-white);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.sponsor-divider {
-  flex-shrink: 0;
-  width: 1px;
-  height: 56%;
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .sponsor-cards {
   flex: 1;
   min-width: 0;
   display: flex;
-  justify-content: center;
+  justify-content: space-evenly;
   align-items: center;
-  gap: 26px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* white card under a full-colour logo */
 .sponsor-cards li {
   height: 100px;
   display: grid;
@@ -90,17 +61,27 @@
     inset 0 -4px 0 var(--ontario-red);
 }
 
+/* a logo that brings its own plate (Gloucester Concordes) */
+.sponsor-cards li.sponsor-card--bare {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .sponsor-cards img {
   display: block;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
 }
 
-.sponsor-logo--giant-tiger {
-  height: 62px;
+.sponsor-logo--intact {
+  height: 70px;
 }
 
-.sponsor-logo--st-hubert {
-  height: 86px;
+.sponsor-logo--concordes {
+  height: 100px;
+}
+
+.sponsor-logo--sso {
+  height: 72px;
 }
 
 /* Axion: their brand maroon and lettering, both taken from their poster */
@@ -123,22 +104,31 @@
   height: 46px;
 }
 
-.sponsor-cards img.sponsor-url--axion {
+.sponsor-url--axion {
   width: 184px;
   height: 12px;
-  filter: none;
 }
 
-.sponsor-host {
-  display: flex;
+/*
+ * Ottawa Tourism, lead partner: their white "Tourisme / Tourism" logo on their
+ * brand red, filling the bar's full height at its right end. Their guidelines:
+ * clear space equal to the height of the "O" on every side (about 38px at this
+ * size, so keep the 62px logo and 40px side padding), never altered, and no
+ * shadow or other effects.
+ */
+.sponsor-partner {
   flex-shrink: 0;
-  align-items: center;
-  gap: 18px;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: -10px 0 calc(-1 * var(--footer-safe-bottom)) 0;
+  padding: 0 40px;
+  background: #ed002e;
 }
 
-.sponsor-host img {
+.sponsor-partner img {
   display: block;
-  height: 88px;
+  height: 62px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
