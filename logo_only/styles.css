@@ -48,9 +48,7 @@ body.preview-background {
 .sso-logo img {
   display: block;
   width: auto;
-  height: clamp(76px, 8.2vh, 92px);
-  max-width: clamp(160px, 12vw, 230px);
-  max-height: calc(var(--header-height) - 8px);
+  height: 88px; /* logo files are pre-sized to 230x88; same size and place in every view */
   object-fit: contain;
   filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
 }

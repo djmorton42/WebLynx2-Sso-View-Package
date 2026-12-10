@@ -92,6 +92,13 @@
         positionElement.textContent = racer.placeText;
       } else {
         positionElement.textContent = `Lane ${racer.lane}`;
+        const laneFrench = WebLynx.fr('lane', racer.lane);
+        if (laneFrench) {
+          const frenchLine = document.createElement('span');
+          frenchLine.className = 'fr-lane';
+          frenchLine.textContent = laneFrench;
+          positionElement.appendChild(frenchLine);
+        }
       }
 
       const laneColor = resolveLaneColor(config, racer);
@@ -236,10 +243,10 @@
 
     function resolveBadge(hasPlaces, racerCount) {
       if (demoResultsView || hasPlaces) {
-        return { text: 'Unofficial Results', hidden: racerCount === 0 };
+        return { text: WebLynx.bilingual('Unofficial Results', 'unofficialResults'), hidden: racerCount === 0 };
       }
       if (racerCount > 0) {
-        return { text: 'Startlist', hidden: false };
+        return { text: WebLynx.bilingual('Startlist', 'startlist'), hidden: false };
       }
       return { text: '', hidden: true };
     }

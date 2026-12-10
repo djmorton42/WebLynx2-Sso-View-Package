@@ -25,7 +25,10 @@
     if (!split.advancement) {
       return line1;
     }
-    return line1 + '\nAdvancement (' + split.advancement + ')';
+    var label = typeof WebLynx !== 'undefined' && WebLynx.bilingual
+      ? WebLynx.bilingual('Advancement', 'advancement')
+      : 'Advancement';
+    return line1 + '\n' + label + ' (' + split.advancement + ')';
   }
 
   function applyEventHeading(element, eventNumber, eventName, fallbackTitle) {

@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8">
     <title>Track Maintenance</title>
-    <link rel="icon" type="image/png" href="/views/track_maintenance/sso-logo.png">
+    <link rel="icon" type="image/png" href="/views/shared/neojr/neojr-logo.png">
     <link rel="stylesheet" href="/views/shared/fonts.css">
     <link rel="stylesheet" href="/views/track_maintenance/styles.css">
+    <link rel="stylesheet" href="/views/shared/neojr/sponsor-bar.css">
   </head>
   <!-- TEMPORARY preview bg: restore class="preview-background" on body to show background.png for local testing. -->
   <body>
@@ -20,56 +21,64 @@
 
         <img
           class="sso-logo"
-          src="/views/track_maintenance/sso-logo.png"
-          alt="Speed Skating Ontario"
+          src="/views/shared/neojr/neojr-logo.png"
+          alt="Neo-Junior Championships"
         />
       </header>
 
       <section class="announcement" aria-live="polite">
-        <span class="announcement-label">Live update</span>
+        <span class="announcement-label" data-fr-append="liveUpdate">Live update</span>
         <div class="announcement-panel">
-          <p class="announcement-message">Track Maintenance in progress...</p>
+          <p class="announcement-message">Track Maintenance in progress...<span class="fr-line" data-fr="trackMaintenance"></span></p>
         </div>
       </section>
 
-      <footer class="partner-bar">
-        <p class="partner-heading">Thank you to<br />our partners</p>
-
-        <div class="partner-divider" aria-hidden="true"></div>
-
-        <ul class="partner-list" aria-label="Event partners">
+      <footer class="sponsor-bar">
+        <ul class="sponsor-cards" aria-label="Event partners">
           <li>
             <img
-              class="partner-logo partner-logo--cao"
-              src="/views/track_maintenance/sponsors/cao-white.svg"
-              alt="Coaches Association of Ontario"
+              class="sponsor-logo--intact"
+              src="/views/shared/neojr/intact.svg"
+              alt="Intact Insurance"
+            />
+          </li>
+          <li class="sponsor-card--bare">
+            <img
+              class="sponsor-logo--concordes"
+              src="/views/shared/neojr/concordes.svg"
+              alt="Gloucester Concordes"
             />
           </li>
           <li>
             <img
-              class="partner-logo partner-logo--csi"
-              src="/views/track_maintenance/sponsors/csi-white.svg"
-              alt="Canadian Sport Institute Ontario"
+              class="sponsor-logo--sso"
+              src="/views/shared/neojr/sso-logo-colour.png"
+              alt="Speed Skating Ontario"
             />
           </li>
-          <li>
-            <img
-              class="partner-logo partner-logo--nagano"
-              src="/views/track_maintenance/sponsors/nagano-white.png"
-              alt="Nagano"
-            />
-          </li>
-          <li>
-            <img
-              class="partner-logo partner-logo--ontario"
-              src="/views/track_maintenance/sponsors/ontario-white.svg"
-              alt="Government of Ontario"
-            />
+          <li class="sponsor-card--axion">
+            <div class="axion-copy">
+              <img
+                class="sponsor-logo--axion"
+                src="/views/shared/neojr/axion-wordmark.png"
+                alt="Axion Rénovation Construction"
+              />
+              <img
+                class="sponsor-url--axion"
+                src="/views/shared/neojr/axion-url.png"
+                alt="axionconstruction.ca"
+              />
+            </div>
           </li>
         </ul>
+
+        <div class="sponsor-partner">
+          <img src="/views/shared/neojr/ottawa-tourism.png" alt="Ottawa Tourism" />
+        </div>
       </footer>
     </main>
 
+    <script src="/views/shared/french-text.js"></script>
     <script src="/views/shared/weblynx-helpers.js"></script>
     <script>
       function updateMeetIdentity() {
