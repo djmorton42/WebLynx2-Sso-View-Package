@@ -1,7 +1,7 @@
 /* Start list & results — placard styling with responsive skater rows */
 
 :root {
-  --ontario-red: #e21d2f;
+  --ontario-red: #d02030; /* Neo Jr red */
   --ink: 13, 15, 18;
   --white: #f7f8fa;
   --muted-white: #d8dce2;
@@ -127,15 +127,15 @@ body.preview-background {
   position: relative;
   z-index: 1;
   width: auto;
-  height: clamp(76px, 8.2vh, 92px);
-  max-width: clamp(160px, 12vw, 230px);
-  max-height: calc(var(--header-height) - 8px);
+  height: 88px; /* logo files are pre-sized to 230x88; same size and place in every view */
   object-fit: contain;
   filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
 }
 
 .race-details {
   position: absolute;
+  display: flex;
+  flex-direction: column;
   top: calc(var(--safe-y) + var(--header-height) + var(--race-gap));
   left: 50%;
   width: max-content;
@@ -155,10 +155,9 @@ body.preview-background {
 
 .race-details-panel {
   position: relative;
-  width: fit-content;
-  max-width: 100%;
+  /* fills .race-details, so it widens to the badge when the badge is wider */
   min-height: clamp(52px, 6vh, 68px);
-  display: inline-grid;
+  display: grid;
   place-items: center;
   padding: 10px 44px;
   overflow: hidden;
@@ -183,10 +182,12 @@ body.preview-background {
 }
 
 .status-badge {
-  position: absolute;
+  /* In flow so a wide badge widens the panel. The margins cancel its height,
+     so it sits where the old absolute badge did and the panel does not move. */
+  position: relative;
   z-index: 1;
-  top: -1.35em;
-  right: 0;
+  align-self: flex-end;
+  margin: -1.35em 0 calc(-0.05em - 2px);
   padding: 0.2em 0.55em;
   color: var(--ontario-red);
   background: rgba(var(--ink), 0.96);

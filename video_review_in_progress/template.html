@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Video Review</title>
+    <link rel="icon" type="image/png" href="/views/shared/neojr/neojr-logo.png">
+    <link rel="stylesheet" href="/views/shared/fonts.css">
+    <link rel="stylesheet" href="/views/video_review_in_progress/styles.css">
+    <link rel="stylesheet" href="/views/shared/neojr/sponsor-bar.css">
+  </head>
+  <!-- TEMPORARY preview bg: restore class="preview-background" on body to show background.png for local testing. -->
+  <body>
+    <main class="broadcast-overlay" aria-label="Video review overlay">
+      <header class="event-header">
+        <div class="event-copy">
+          <h1 id="meet-title"></h1>
+          <p id="event-subtitle"></p>
+        </div>
+
+        <div class="speed-line" aria-hidden="true"></div>
+
+        <img
+          class="sso-logo"
+          src="/views/shared/neojr/neojr-logo.png"
+          alt="Neo-Junior Championships"
+        />
+      </header>
+
+      <section class="announcement" aria-live="polite">
+        <span class="announcement-label">Live update</span>
+        <div class="announcement-panel">
+          <p class="announcement-message">Video review in progress...</p>
+        </div>
+      </section>
+
+      <footer class="sponsor-bar">
+        <ul class="sponsor-cards" aria-label="Event partners">
+          <li>
+            <img
+              class="sponsor-logo--intact"
+              src="/views/shared/neojr/intact.svg"
+              alt="Intact Insurance"
+            />
+          </li>
+          <li class="sponsor-card--bare">
+            <img
+              class="sponsor-logo--concordes"
+              src="/views/shared/neojr/concordes.svg"
+              alt="Gloucester Concordes"
+            />
+          </li>
+          <li>
+            <img
+              class="sponsor-logo--sso"
+              src="/views/shared/neojr/sso-logo-colour.png"
+              alt="Speed Skating Ontario"
+            />
+          </li>
+          <li class="sponsor-card--axion">
+            <div class="axion-copy">
+              <img
+                class="sponsor-logo--axion"
+                src="/views/shared/neojr/axion-wordmark.png"
+                alt="Axion Rénovation Construction"
+              />
+              <img
+                class="sponsor-url--axion"
+                src="/views/shared/neojr/axion-url.png"
+                alt="axionconstruction.ca"
+              />
+            </div>
+          </li>
+        </ul>
+
+        <div class="sponsor-partner">
+          <img src="/views/shared/neojr/ottawa-tourism.png" alt="Ottawa Tourism" />
+        </div>
+      </footer>
+    </main>
+
+    <script src="/views/shared/weblynx-helpers.js"></script>
+    <script>
+      function updateMeetIdentity() {
+        WebLynx.updateRaceData((data, error) => {
+          if (error) {
+            console.error('Error fetching race data:', error);
+            return;
+          }
+          WebLynx.applyMeetIdentity(data);
+        });
+      }
+
+      WebLynx.startAutoUpdate(updateMeetIdentity, WebLynx.DEFAULT_UPDATE_INTERVAL_MS, 'place', 'slowUpdateInterval');
+    </script>
+  </body>
+</html>
