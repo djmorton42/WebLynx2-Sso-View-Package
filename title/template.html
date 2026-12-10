@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Title</title>
+    <link rel="icon" type="image/png" href="/views/shared/neojr/neojr-logo.png">
+    <link rel="stylesheet" href="/views/shared/fonts.css">
+    <link rel="stylesheet" href="/views/title/styles.css">
+  </head>
+  <!-- Transparent: OBS shows the title card image (Neo Jr Media/Titles) under this view. -->
+  <body>
+    <main class="title-overlay" aria-label="Title card overlay">
+      <section class="announcement" aria-live="polite" hidden>
+        <span class="announcement-label">Live update</span>
+        <div class="announcement-panel">
+          <div id="announcement-message" class="announcement-message"></div>
+        </div>
+      </section>
+
+      <time id="venue-clock-time" class="title-clock" aria-label="Current time">--:--</time>
+    </main>
+
+    <script src="/views/shared/weblynx-helpers.js"></script>
+    <script src="/views/shared/announcements-overlay.js"></script>
+    <script>
+      WebLynx.startAnnouncementOverlay();
+    </script>
+  </body>
+</html>
