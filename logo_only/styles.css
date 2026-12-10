@@ -8,7 +8,7 @@
 :root {
   --safe-x: clamp(24px, 3vw, 58px);
   --safe-y: clamp(20px, 2.6vh, 30px);
-  --header-height: 124px; /* same in every view, sized for the Neo Jr lockup */
+  --header-height: clamp(78px, 9.2vh, 100px);
 }
 
 body {
@@ -48,7 +48,7 @@ body.preview-background {
 .sso-logo img {
   display: block;
   width: auto;
-  height: 112px; /* logo files are pre-sized to 293x112; same size and place in every view */
+  height: 88px; /* logo files are pre-sized to 230x88; same size and place in every view */
   object-fit: contain;
   filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
 }
