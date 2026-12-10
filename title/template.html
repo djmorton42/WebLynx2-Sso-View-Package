@@ -11,7 +11,7 @@
   <body>
     <main class="title-overlay" aria-label="Title card overlay">
       <section class="announcement" aria-live="polite" hidden>
-        <span class="announcement-label">Live update</span>
+        <span class="announcement-label" data-fr-append="liveUpdate">Live update</span>
         <div class="announcement-panel">
           <div id="announcement-message" class="announcement-message"></div>
         </div>
@@ -20,6 +20,7 @@
       <time id="venue-clock-time" class="title-clock" aria-label="Current time">--:--</time>
     </main>
 
+    <script src="/views/shared/french-text.js"></script>
     <script src="/views/shared/weblynx-helpers.js"></script>
     <script src="/views/shared/announcements-overlay.js"></script>
     <script>
