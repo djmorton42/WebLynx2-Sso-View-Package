@@ -1217,12 +1217,51 @@ WebLynx.formatRelayRosterLines = function(roster, options) {
   return lines;
 };
 
+// Text is sized by measuring it, so text sized before a web font finishes
+// loading is sized for the fallback font: too small, or clipped. Fit it again
+// whenever fonts finish loading. Font files load only once some text needs
+// them, so this can happen well after the first race is shown.
+WebLynx._fittedTextElements = new Set();
+
+WebLynx._trackFittedText = function(element) {
+  if (!document.fonts || typeof document.fonts.addEventListener !== 'function') {
+    return;
+  }
+
+  if (!WebLynx._fittedTextListening) {
+    WebLynx._fittedTextListening = true;
+    document.fonts.addEventListener('loadingdone', WebLynx._refitTextAfterFontLoad);
+  }
+
+  WebLynx._fittedTextElements.add(element);
+  if (WebLynx._fittedTextElements.size > 200) {
+    WebLynx._fittedTextElements.forEach(function(el) {
+      if (!el.isConnected) WebLynx._fittedTextElements.delete(el);
+    });
+  }
+};
+
+WebLynx._refitTextAfterFontLoad = function() {
+  WebLynx._fittedTextElements.forEach(function(element) {
+    if (!element.isConnected) {
+      WebLynx._fittedTextElements.delete(element);
+      return;
+    }
+    const args = element._fitOverlayArgs;
+    element._fitOverlayCacheKey = null;
+    WebLynx.fitOverlayText(element, args.text, args.options);
+  });
+};
+
 /**
  * Fits overlay label text inside its column: shrinks font size to stay on one line,
  * then wraps up to two lines at the minimum size if still too long.
  */
 WebLynx.fitOverlayText = function(element, text, options) {
   if (!element) return;
+
+  element._fitOverlayArgs = { text: text, options: options };
+  WebLynx._trackFittedText(element);
 
   const opts = options || {};
   const minScale = opts.minScale != null ? opts.minScale : 0.72;
