@@ -35,8 +35,9 @@ window.FRENCH_TEXT = {
   bellLap:           "Dernier tour",             // BELL LAP · DERNIER TOUR
   lapsToGo:          "{n} tours à faire",        // 5 LAPS TO GO · 5 TOURS À FAIRE
 
-  // Announcements, track_maintenance, racing_resumes_shortly
+  // Announcements, track_maintenance, racing_resumes_shortly, video_review_in_progress
   liveUpdate:        "En direct",                // LIVE UPDATE · EN DIRECT (label above the message)
   trackMaintenance:  "Entretien de la glace en cours...",   // second line under TRACK MAINTENANCE IN PROGRESS...
   racingResumes:     "La compétition reprendra sous peu...", // second line under RACING WILL RESUME SHORTLY...
+  videoReview:       "Révision vidéo en cours...",          // second line under VIDEO REVIEW IN PROGRESS...
 };
