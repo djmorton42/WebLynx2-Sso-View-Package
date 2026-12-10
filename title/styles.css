@@ -1,0 +1,155 @@
+/*
+ * Title view: transparent, shown over a title card image in OBS (Neo Jr Media/Titles, 1920x1080).
+ * The announcement sits in the red band above the photo, between the two white diagonal stripes.
+ * The clock sits in the red corner at the bottom left.
+ * The slants match the stripes in the images: 0.33 px across for each px down (about 18.3 degrees).
+ */
+
+:root {
+  --neojr-red: #d02030;
+  --ink: 13, 15, 18;
+  --white: #f7f8fa;
+  --muted-white: #d8dce2;
+  --edge-light: rgba(255, 255, 255, 0.44);
+  --panel-ring: rgba(0, 0, 0, 0.4);
+  --slant: -18.26deg; /* tan = 0.33, the slope of the white stripes */
+  --band-center-x: 850px; /* middle of the red band above the photo */
+  --band-max-width: 900px; /* fits between the stripes in every title card */
+  --condensed: "Roboto Condensed", "Arial Narrow", "Aptos Narrow", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 1920px;
+  height: 1080px;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  color: var(--white);
+  font-family: var(--condensed);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.title-overlay {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Announcement: in the red band above the photo (y 0 to 176) ---- */
+
+.announcement {
+  position: absolute;
+  top: 62px; /* one line is centred in the band; more lines grow down over the photo */
+  left: var(--band-center-x);
+  width: max-content;
+  max-width: var(--band-max-width);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+}
+
+.announcement[hidden] {
+  display: none;
+}
+
+.announcement-panel {
+  position: relative;
+  min-height: 78px;
+  display: grid;
+  place-items: center;
+  padding: 12px 56px;
+}
+
+/* The slanted panel, parallel to the white stripes. The text stays upright. */
+.announcement-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(var(--ink), 0.93);
+  border-top: 1px solid var(--edge-light);
+  border-left: 10px solid var(--neojr-red);
+  box-shadow: 0 0 0 1px var(--panel-ring), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transform: skewX(var(--slant));
+}
+
+.announcement-label {
+  position: absolute;
+  z-index: 1;
+  top: -26px;
+  left: 50%;
+  padding: 5px 12px;
+  color: var(--neojr-red);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.announcement-label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(var(--ink), 0.96);
+  border: 1px solid var(--edge-light);
+  box-shadow: 0 0 0 1px var(--panel-ring);
+  transform: skewX(var(--slant));
+}
+
+.announcement-message {
+  margin: 0;
+  font-size: 39px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.025em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: pre-line;
+  text-wrap: balance; /* a long line wraps into even lines, not one with a single word */
+}
+
+/* ---- Clock: in the red corner at the bottom left (below the photo, left of the logo panel) ---- */
+
+.title-clock {
+  position: absolute;
+  left: 64px;
+  bottom: 56px;
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(247, 248, 250, 0.82);
+  white-space: nowrap;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .announcement:not([hidden]) {
+    animation: announcement-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes announcement-reveal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
