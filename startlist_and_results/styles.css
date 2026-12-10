@@ -11,7 +11,7 @@
   --panel-skew: 15px;
   --safe-x: clamp(24px, 3vw, 58px);
   --safe-y: clamp(20px, 2.6vh, 30px);
-  --header-height: clamp(78px, 9.2vh, 100px);
+  --header-height: 124px; /* same in every view, sized for the Neo Jr lockup */
   --race-gap: clamp(18px, 2.2vh, 28px);
   --row-gap: clamp(8px, 1.1vh, 14px);
   --condensed: "Roboto Condensed", "Arial Narrow", "Aptos Narrow", Arial,
@@ -91,7 +91,7 @@ body.preview-background {
 
 .event-copy h1 {
   font-family: var(--condensed);
-  font-size: clamp(24px, 2vw, 38px);
+  font-size: 40px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.035em;
@@ -101,7 +101,7 @@ body.preview-background {
   margin-top: 9px;
   color: var(--muted-white);
   font-family: var(--condensed);
-  font-size: clamp(14px, 1.05vw, 20px);
+  font-size: 20px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.065em;
@@ -127,9 +127,7 @@ body.preview-background {
   position: relative;
   z-index: 1;
   width: auto;
-  height: 88px; /* logo files are pre-sized to 230x88 */
-  max-width: clamp(160px, 12vw, 230px);
-  max-height: calc(var(--header-height) - 8px);
+  height: 112px; /* logo files are pre-sized to 293x112; same size and place in every view */
   object-fit: contain;
   filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
 }
