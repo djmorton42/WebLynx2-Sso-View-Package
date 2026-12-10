@@ -453,6 +453,36 @@ body.preview-background {
   letter-spacing: 0.07em;
 }
 
+/* Affiliation logo (shared/logos/<affiliation>.png or .jpg): sits behind the
+   right end of the card at full card height and fades in from the left. Files
+   are 160px tall so they are only ever scaled down (rows are 74-153px). */
+.affiliation-logo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  width: auto;
+  height: 100%;
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.4) 50%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.4) 50%, #000 100%);
+  pointer-events: none;
+}
+
+.affiliation-logo[hidden] {
+  display: none;
+}
+
+.result-row > :not(.affiliation-logo) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Darker time box so the time stays clear over the logo */
+.result-row.has-affiliation-logo .final-time {
+  background: rgba(var(--ink), 0.85);
+}
+
 /* Responsive tuning by skater count */
 .results-container.racers-2 {
   --row-gap: clamp(10px, 1.4vh, 16px);
