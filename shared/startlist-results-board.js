@@ -3,6 +3,11 @@
  * the first place data arrives (no hold). Later result polls update in place.
  *
  *   WebLynx.createStartlistResultsBoard({ resolveLaneColor, demoResultsView, demoRacers });
+ *
+ * Affiliation logos: when the row template has an <img class="affiliation-logo">,
+ * it shows <affiliationLogoPath><affiliation>.png/.jpg (see
+ * WebLynx.resolveAffiliationLogo). Rows with a logo get .has-affiliation-logo and
+ * the container gets .has-affiliation-logos while any row has one.
  */
 (function (WebLynx) {
   const STARTLIST_TO_RESULTS_FADE_MS = 500;
@@ -45,6 +50,7 @@
     const startlistToResultsFadeMs = Number(options.startlistToResultsFadeMs) > 0
       ? Number(options.startlistToResultsFadeMs)
       : STARTLIST_TO_RESULTS_FADE_MS;
+    const affiliationLogoPath = options.affiliationLogoPath || WebLynx.AFFILIATION_LOGO_PATH;
     const relayRosterNamesPerLine = Number(options.relayRosterNamesPerLine) > 0
       ? Number(options.relayRosterNamesPerLine)
       : 0;
@@ -84,6 +90,69 @@
       WebLynx.syncResultsPendingPulse();
     }
 
+    function fitRowText(rowEl, name, affiliation) {
+      rowEl._fitText = { name: name, affiliation: affiliation };
+      WebLynx.fitOverlayText(rowEl.querySelector('.racer-name'), name);
+      WebLynx.fitOverlayText(rowEl.querySelector('.affiliation'), affiliation, { minScale: 0.68 });
+    }
+
+    function syncContainerLogoClass(container) {
+      if (!container) {
+        return false;
+      }
+      const hadLogos = container.classList.contains('has-affiliation-logos');
+      const hasLogos = !!container.querySelector('.result-row.has-affiliation-logo');
+      container.classList.toggle('has-affiliation-logos', hasLogos);
+      return hadLogos !== hasLogos;
+    }
+
+    function showAffiliationLogo(rowEl, logoEl, url) {
+      if (url) {
+        if (logoEl.getAttribute('src') !== url) {
+          logoEl.src = url;
+        }
+        logoEl.hidden = false;
+      } else {
+        logoEl.removeAttribute('src');
+        logoEl.hidden = true;
+      }
+      rowEl.classList.toggle('has-affiliation-logo', !!url);
+    }
+
+    function applyAffiliationLogo(rowEl, affiliation) {
+      const logoEl = rowEl.querySelector('img.affiliation-logo');
+      if (!logoEl) {
+        return;
+      }
+
+      const name = String(affiliation || '').trim();
+      rowEl.dataset.logoAffiliation = name;
+
+      const known = WebLynx.getKnownAffiliationLogo(name, affiliationLogoPath);
+      if (known !== undefined) {
+        showAffiliationLogo(rowEl, logoEl, known);
+        return;
+      }
+
+      showAffiliationLogo(rowEl, logoEl, '');
+      WebLynx.resolveAffiliationLogo(name, affiliationLogoPath).then(function (url) {
+        // The row may have been rebuilt or given another skater while we waited.
+        if (!rowEl.isConnected || rowEl.dataset.logoAffiliation !== name) {
+          return;
+        }
+        showAffiliationLogo(rowEl, logoEl, url);
+        const container = rowEl.parentElement;
+        // Styles can make room for logos once any row has one; fit the names to the new widths.
+        if (syncContainerLogoClass(container)) {
+          container.querySelectorAll('.result-row').forEach(function (row) {
+            if (row._fitText) {
+              fitRowText(row, row._fitText.name, row._fitText.affiliation);
+            }
+          });
+        }
+      });
+    }
+
     function applyRowElement(rowEl, racer, hasPlaces, config) {
       rowEl.dataset.lane = String(racer.lane);
 
@@ -108,10 +177,8 @@
 
       applyTimeCell(rowEl.querySelector('.final-time'), racer, hasPlaces);
 
-      const name = racer.name || '-';
-      const affiliation = racer.affiliation || '-';
-      WebLynx.fitOverlayText(rowEl.querySelector('.racer-name'), name);
-      WebLynx.fitOverlayText(rowEl.querySelector('.affiliation'), affiliation, { minScale: 0.68 });
+      applyAffiliationLogo(rowEl, racer.affiliation);
+      fitRowText(rowEl, racer.name || '-', racer.affiliation || '-');
 
       const rosterEl = rowEl.querySelector('.roster');
       if (rosterEl) {
@@ -173,6 +240,7 @@
       }
       container.style.setProperty('--racer-count', String(Math.max(racerCount, 1)));
       container.classList.toggle('startlist-mode', !hasPlaces && racerCount > 0);
+      syncContainerLogoClass(container);
     }
 
     function rebuildBoard(container, sortedRacers, hasPlaces, config, unofficialIndicator, badge) {
@@ -182,6 +250,7 @@
       sortedRacers.forEach(function (racer) {
         container.appendChild(createResultRow(racer, hasPlaces, config));
       });
+      syncContainerLogoClass(container);
     }
 
     function syncRowsInPlace(container, racers, hasPlaces, config) {

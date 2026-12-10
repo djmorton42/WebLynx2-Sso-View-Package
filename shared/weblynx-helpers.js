@@ -116,6 +116,61 @@ WebLynx.applyFrenchText = function(root) {
   });
 };
 
+/**
+ * Affiliation logos: <path><affiliation in lower case>.png, or .jpg when there is
+ * no .png. The browser can't list a folder, so each file is tried in turn; the
+ * answer is kept for the life of the page, so each affiliation is looked up once
+ * (refresh the browser source after adding a logo).
+ */
+WebLynx.AFFILIATION_LOGO_PATH = '/views/shared/logos/';
+WebLynx.AFFILIATION_LOGO_EXTENSIONS = ['png', 'jpg'];
+WebLynx._affiliationLogoUrls = new Map();     // key -> url, or '' when there is no logo
+WebLynx._affiliationLogoLookups = new Map();  // key -> Promise<url or ''>
+
+WebLynx._affiliationLogoKey = function(affiliation, path) {
+  const name = String(affiliation || '').trim().toLowerCase();
+  return name ? (path || WebLynx.AFFILIATION_LOGO_PATH) + '|' + name : '';
+};
+
+/** The logo URL ('' for none) if this affiliation has been looked up, else undefined. */
+WebLynx.getKnownAffiliationLogo = function(affiliation, path) {
+  const key = WebLynx._affiliationLogoKey(affiliation, path);
+  return key ? WebLynx._affiliationLogoUrls.get(key) : '';
+};
+
+/** Resolves to the logo URL for an affiliation, or '' when there is no logo file. */
+WebLynx.resolveAffiliationLogo = function(affiliation, path) {
+  const key = WebLynx._affiliationLogoKey(affiliation, path);
+  if (!key) {
+    return Promise.resolve('');
+  }
+  if (WebLynx._affiliationLogoLookups.has(key)) {
+    return WebLynx._affiliationLogoLookups.get(key);
+  }
+
+  const base = (path || WebLynx.AFFILIATION_LOGO_PATH)
+    + encodeURIComponent(String(affiliation).trim().toLowerCase());
+
+  function tryLoad(url) {
+    return new Promise(function(resolve) {
+      const img = new Image();
+      img.onload = function() { resolve(url); };
+      img.onerror = function() { resolve(''); };
+      img.src = url;
+    });
+  }
+
+  const lookup = WebLynx.AFFILIATION_LOGO_EXTENSIONS.reduce(function(found, ext) {
+    return found.then(function(url) { return url || tryLoad(base + '.' + ext); });
+  }, Promise.resolve('')).then(function(url) {
+    WebLynx._affiliationLogoUrls.set(key, url);
+    return url;
+  });
+
+  WebLynx._affiliationLogoLookups.set(key, lookup);
+  return lookup;
+};
+
 /** Escape text for safe insertion with innerHTML. */
 WebLynx.escapeHtml = function(text) {
   return String(text)
