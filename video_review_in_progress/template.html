@@ -27,9 +27,9 @@
       </header>
 
       <section class="announcement" aria-live="polite">
-        <span class="announcement-label">Live update</span>
+        <span class="announcement-label" data-fr-append="liveUpdate">Live update</span>
         <div class="announcement-panel">
-          <p class="announcement-message">Video review in progress...</p>
+          <p class="announcement-message">Video review in progress...<span class="fr-line" data-fr="videoReview"></span></p>
         </div>
       </section>
 
@@ -78,6 +78,14 @@
       </footer>
     </main>
 
+    <script src="/views/shared/french-text.js"></script>
+    <script>
+      // FRENCH TEXT for this view. shared/french-text.js has no entry for it yet,
+      // so the French lives here: edit the text between the double quotes.
+      // If french-text.js ever gets a "videoReview" entry, that one is used instead.
+      window.FRENCH_TEXT = window.FRENCH_TEXT || {};
+      window.FRENCH_TEXT.videoReview = window.FRENCH_TEXT.videoReview || "Révision vidéo en cours...";
+    </script>
     <script src="/views/shared/weblynx-helpers.js"></script>
     <script>
       function updateMeetIdentity() {
