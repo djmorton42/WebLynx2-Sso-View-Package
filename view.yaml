@@ -104,3 +104,8 @@ properties:
 - key: videoDelayMs
   type: integer
   value: 0
+- key: language
+  type: enum
+  options: [English, French, Bilingual]
+  value: English
+  help: Language of the views' labels. Bilingual shows the French beside or under the English. French text is in shared/french-text.js.

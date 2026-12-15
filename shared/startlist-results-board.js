@@ -69,6 +69,7 @@
         const timeDisplay = WebLynx.getResultsRowTimeDisplay(racer);
         timeElement.textContent = timeDisplay.text;
         timeElement.classList.toggle('is-time-pending', timeDisplay.pending);
+        timeElement.classList.toggle('is-two-line', timeDisplay.text.indexOf('\n') >= 0);
         if (!timeDisplay.pending) {
           timeElement.style.opacity = '';
         }
@@ -78,7 +79,7 @@
       }
 
       timeElement.textContent = '';
-      timeElement.classList.remove('is-time-pending');
+      timeElement.classList.remove('is-time-pending', 'is-two-line');
       timeElement.style.opacity = '';
       timeElement.hidden = true;
       WebLynx.syncResultsPendingPulse();
@@ -91,7 +92,14 @@
       if (racer.hasPlaceData) {
         positionElement.textContent = racer.placeText;
       } else {
-        positionElement.textContent = `Lane ${racer.lane}`;
+        const laneLines = WebLynx.textLines(`Lane ${racer.lane}`, 'lane', racer.lane);
+        positionElement.textContent = laneLines[0];
+        if (laneLines[1]) {
+          const frenchLine = document.createElement('span');
+          frenchLine.className = 'fr-lane';
+          frenchLine.textContent = laneLines[1];
+          positionElement.appendChild(frenchLine);
+        }
       }
 
       const laneColor = resolveLaneColor(config, racer);
@@ -236,10 +244,10 @@
 
     function resolveBadge(hasPlaces, racerCount) {
       if (demoResultsView || hasPlaces) {
-        return { text: 'Unofficial Results', hidden: racerCount === 0 };
+        return { text: WebLynx.bilingual('Unofficial Results', 'unofficialResults'), hidden: racerCount === 0 };
       }
       if (racerCount > 0) {
-        return { text: 'Startlist', hidden: false };
+        return { text: WebLynx.bilingual('Startlist', 'startlist'), hidden: false };
       }
       return { text: '', hidden: true };
     }

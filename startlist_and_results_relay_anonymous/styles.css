@@ -526,3 +526,20 @@ body.preview-background {
     transform: translateY(0);
   }
 }
+
+/* French (text from shared/french-text.js; the language view property) */
+.position .fr-lane {
+  display: block;
+  margin-top: 4px;
+  color: #c4cbd4;
+  font-size: 0.55em;
+  letter-spacing: 0.06em;
+}
+
+/* "Pending" over its French, in two lines (Bilingual) */
+.results-container .final-time.is-time-pending.is-two-line {
+  font-size: 17px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: pre-line;
+}

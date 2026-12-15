@@ -38,6 +38,7 @@ WebLynx.applyViewConfig = function(data) {
     WebLynx._viewConfig = data.viewConfig;
   }
   WebLynx._syncAutoUpdateInterval();
+  WebLynx._syncLanguage();
   return WebLynx._viewConfig || {};
 };
 
@@ -85,6 +86,93 @@ WebLynx.getStrokeColor = function(config, lane) {
 
 /** Shown in place of a lap count once a skater has finished, unless a view passes its own. */
 WebLynx.DEFAULT_FINISHED_TEXT = '-';
+
+/**
+ * Language
+ *
+ * The shared "language" view property picks English, French or Bilingual
+ * (default English). French text comes from shared/french-text.js; load that
+ * file before this one. A missing or empty French entry shows the English.
+ */
+WebLynx.LANGUAGES = ['english', 'french', 'bilingual'];
+
+/** The configured language: 'english', 'french' or 'bilingual'. */
+WebLynx.language = function() {
+  const cfg = WebLynx._viewConfig || {};
+  const raw = cfg.language !== undefined ? cfg.language : (WebLynx._keyValues || {}).language;
+  const value = String(raw || '').trim().toLowerCase();
+  return WebLynx.LANGUAGES.indexOf(value) >= 0 ? value : 'english';
+};
+
+/** The French entry for key, with {n} replaced by n; '' when there is none. */
+WebLynx.fr = function(key, n) {
+  const text = (window.FRENCH_TEXT && window.FRENCH_TEXT[key]) || '';
+  return n === undefined ? text : text.split('{n}').join(String(n));
+};
+
+/**
+ * The text to show for one label, as lines: [main] or, when bilingual,
+ * [english, french]. French mode shows the French alone.
+ */
+WebLynx.textLines = function(english, key, n) {
+  const french = WebLynx.fr(key, n);
+  const language = WebLynx.language();
+  if (!french || language === 'english') return [english];
+  if (language === 'french') return [french];
+  return [english, french];
+};
+
+/** One-line label: "English", "Français" or "English · Français". */
+WebLynx.bilingual = function(english, key, n) {
+  return WebLynx.textLines(english, key, n).join(' · ');
+};
+
+/** Two-line label: the French under the English when bilingual. */
+WebLynx.stackedText = function(english, key, n) {
+  return WebLynx.textLines(english, key, n).join('\n');
+};
+
+/**
+ * Fill element with lines of text: the first as plain text, each later line
+ * in a <span class="alt-line"> (its own line, styled by the view's CSS).
+ */
+WebLynx.setLines = function(element, lines) {
+  element.textContent = lines[0] || '';
+  for (let i = 1; i < lines.length; i++) {
+    const line = document.createElement('span');
+    line.className = 'alt-line';
+    line.textContent = lines[i];
+    element.appendChild(line);
+  }
+};
+
+/**
+ * Set the language of the template's fixed text. The English in the
+ * template is kept, so this can run again when the language changes:
+ *   data-fr-inline="key"   "English · Français" on one line
+ *   data-fr-stacked="key"  the French on its own line (.alt-line) under the English
+ */
+WebLynx.applyLanguage = function(root) {
+  const scope = root || document;
+  scope.querySelectorAll('[data-fr-inline], [data-fr-stacked]').forEach((el) => {
+    if (el.dataset.en === undefined) el.dataset.en = el.textContent.trim();
+    if (el.dataset.frInline) {
+      el.textContent = WebLynx.bilingual(el.dataset.en, el.dataset.frInline);
+    } else {
+      WebLynx.setLines(el, WebLynx.textLines(el.dataset.en, el.dataset.frStacked));
+    }
+  });
+  document.documentElement.lang = WebLynx.language() === 'french' ? 'fr' : 'en';
+};
+
+/** Re-apply the template text when the language property changes. */
+WebLynx._appliedLanguage = null;
+WebLynx._syncLanguage = function() {
+  const language = WebLynx.language();
+  if (language === WebLynx._appliedLanguage) return;
+  WebLynx._appliedLanguage = language;
+  WebLynx.applyLanguage();
+};
 
 /** Escape text for safe insertion with innerHTML. */
 WebLynx.escapeHtml = function(text) {
@@ -227,7 +315,7 @@ WebLynx.isMissingRaceTime = function(timeSpanString) {
  */
 WebLynx.getResultsRowTimeDisplay = function(racer, options) {
   options = options || {};
-  const pendingLabel = options.pendingLabel || 'Pending';
+  const pendingLabel = options.pendingLabel || WebLynx.stackedText('Pending', 'pending');
 
   if (racer && !WebLynx.isMissingRaceTime(racer.finalTime)) {
     return { text: WebLynx.formatTime(racer.finalTime), pending: false };
@@ -910,10 +998,10 @@ WebLynx.createLapsToGoController = function(options) {
     if (!container || !textEl) return;
 
     if (milestone === 1) {
-      textEl.textContent = 'Bell Lap';
+      textEl.textContent = WebLynx.bilingual('Bell Lap', 'bellLap');
       if (iconEl) iconEl.hidden = false;
     } else {
-      textEl.textContent = milestone + ' Laps to go';
+      textEl.textContent = WebLynx.bilingual(milestone + ' Laps to go', 'lapsToGo', milestone);
       if (iconEl) iconEl.hidden = true;
     }
 
@@ -1473,3 +1561,6 @@ WebLynx._syncAutoUpdateInterval = function() {
   }
   state.scheduleNext();
 };
+
+// Scripts sit at the end of <body>, so the template's fixed text is already there.
+WebLynx._syncLanguage();
