@@ -1,0 +1,1 @@
+Title card overlay: transparent, for use over a title card image in OBS. Shows the live update announcement in the band above the photo and the venue clock at the bottom left (venue-clock-skew in view.yaml adjusts the clock vs the host PC).
