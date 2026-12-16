@@ -15,3 +15,20 @@ After adding or changing a logo, refresh the browser sources in OBS.
 
 The affiliationLogoOpacity and affiliationLogoFade view properties set how
 strongly the logo shows and how much of it fades in from the left.
+
+## Included club logos
+
+The folder ships logos for these Ontario-area clubs, under the short
+affiliation names used in meet data:
+
+    barrie, brampton, cambridge, durham, gloucester, hamilton, kawartha,
+    kingston, kitchener-waterloo, london, markham, meteor, milton,
+    newmarket, niagara, oakville, ottawa, quinte, st. lawrence, sudbury,
+    thunder bay, toronto, york
+
+Each is the club's mark with outside text removed, trimmed to 160px tall on a
+transparent background. Several were recoloured so they show on the dark cards:
+black or grey parts turned white, dark colours brightened, and see-through line-art
+figures filled. A skater listed under a long club name (for example "Oakville
+Speedsters Speed Skating Club") gets no logo unless a file with that name is
+added too.
