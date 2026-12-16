@@ -1,0 +1,5 @@
+properties:
+- key: venue-clock-skew
+  type: integer
+  value: 0
+  help: 'Seconds to add to this computer''s clock so the on-screen clock matches the arena''s. Arena 2 minutes ahead: 120. Arena behind: a negative number.'

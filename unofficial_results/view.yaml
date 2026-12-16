@@ -2,6 +2,8 @@ properties:
 - key: num_races_to_cycle
   type: integer
   value: 10
+  help: 'How many earlier races the right side cycles through. The latest race is always on the left.'
 - key: cycle_interval_seconds
   type: integer
   value: 10
+  help: 'Seconds each earlier race stays on the right before the next one.'

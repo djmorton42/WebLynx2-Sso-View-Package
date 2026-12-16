@@ -391,3 +391,10 @@ body.preview-background {
     transform: translate(-50%, 0);
   }
 }
+
+/* Second and later lines of the message: the French in the fixed views
+   (Bilingual), and every line after the first in an announcement. */
+.announcement-message .alt-line {
+  display: block;
+  color: #c4cbd4;
+}

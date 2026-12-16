@@ -3,6 +3,11 @@
  * the first place data arrives (no hold). Later result polls update in place.
  *
  *   WebLynx.createStartlistResultsBoard({ resolveLaneColor, demoResultsView, demoRacers });
+ *
+ * Affiliation logos: when the row template has an <img class="affiliation-logo">,
+ * it shows <affiliationLogoPath><affiliation>.png/.jpg (see
+ * WebLynx.resolveAffiliationLogo). Rows with a logo get .has-affiliation-logo and
+ * the container gets .has-affiliation-logos while any row has one.
  */
 (function (WebLynx) {
   const STARTLIST_TO_RESULTS_FADE_MS = 500;
@@ -45,6 +50,7 @@
     const startlistToResultsFadeMs = Number(options.startlistToResultsFadeMs) > 0
       ? Number(options.startlistToResultsFadeMs)
       : STARTLIST_TO_RESULTS_FADE_MS;
+    const affiliationLogoPath = options.affiliationLogoPath || WebLynx.AFFILIATION_LOGO_PATH;
     const relayRosterNamesPerLine = Number(options.relayRosterNamesPerLine) > 0
       ? Number(options.relayRosterNamesPerLine)
       : 0;
@@ -69,6 +75,7 @@
         const timeDisplay = WebLynx.getResultsRowTimeDisplay(racer);
         timeElement.textContent = timeDisplay.text;
         timeElement.classList.toggle('is-time-pending', timeDisplay.pending);
+        timeElement.classList.toggle('is-two-line', timeDisplay.text.indexOf('\n') >= 0);
         if (!timeDisplay.pending) {
           timeElement.style.opacity = '';
         }
@@ -78,10 +85,93 @@
       }
 
       timeElement.textContent = '';
-      timeElement.classList.remove('is-time-pending');
+      timeElement.classList.remove('is-time-pending', 'is-two-line');
       timeElement.style.opacity = '';
       timeElement.hidden = true;
       WebLynx.syncResultsPendingPulse();
+    }
+
+    function fitRowText(rowEl, name, affiliation) {
+      rowEl._fitText = { name: name, affiliation: affiliation };
+      WebLynx.fitOverlayText(rowEl.querySelector('.racer-name'), name);
+      WebLynx.fitOverlayText(rowEl.querySelector('.affiliation'), affiliation, { minScale: 0.68 });
+    }
+
+    function syncContainerLogoClass(container) {
+      if (!container) {
+        return false;
+      }
+      const hadLogos = container.classList.contains('has-affiliation-logos');
+      const hasLogos = !!container.querySelector('.result-row.has-affiliation-logo');
+      container.classList.toggle('has-affiliation-logos', hasLogos);
+      return hadLogos !== hasLogos;
+    }
+
+    function showAffiliationLogo(rowEl, logoEl, url) {
+      if (url) {
+        if (logoEl.getAttribute('src') !== url) {
+          logoEl.src = url;
+        }
+        logoEl.hidden = false;
+      } else {
+        logoEl.removeAttribute('src');
+        logoEl.hidden = true;
+      }
+      rowEl.classList.toggle('has-affiliation-logo', !!url);
+    }
+
+    function applyAffiliationLogo(rowEl, affiliation) {
+      const logoEl = rowEl.querySelector('img.affiliation-logo');
+      if (!logoEl) {
+        return;
+      }
+
+      const name = String(affiliation || '').trim();
+      rowEl.dataset.logoAffiliation = name;
+
+      const known = WebLynx.getKnownAffiliationLogo(name, affiliationLogoPath);
+      if (known !== undefined) {
+        showAffiliationLogo(rowEl, logoEl, known);
+        return;
+      }
+
+      showAffiliationLogo(rowEl, logoEl, '');
+      WebLynx.resolveAffiliationLogo(name, affiliationLogoPath).then(function (url) {
+        // The row may have been rebuilt or given another skater while we waited.
+        if (!rowEl.isConnected || rowEl.dataset.logoAffiliation !== name) {
+          return;
+        }
+        showAffiliationLogo(rowEl, logoEl, url);
+        const container = rowEl.parentElement;
+        // Styles can make room for logos once any row has one; fit the names to the new widths.
+        if (syncContainerLogoClass(container)) {
+          container.querySelectorAll('.result-row').forEach(function (row) {
+            if (row._fitText) {
+              fitRowText(row, row._fitText.name, row._fitText.affiliation);
+            }
+          });
+        }
+      });
+    }
+
+    // affiliationLogoOpacity: 0-100 (%). affiliationLogoFade: how much of the logo,
+    // from its left edge, fades in, 0-100 (%); 0 is no fade.
+    function readPercent(config, key, fallback) {
+      const raw = config && config[key] !== undefined && config[key] !== ''
+        ? config[key]
+        : (WebLynx._keyValues || {})[key];
+      const value = raw === undefined || raw === '' ? NaN : Number(raw);
+      return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : fallback;
+    }
+
+    function applyAffiliationLogoStyle(container, config) {
+      if (!container) {
+        return;
+      }
+      const opacity = readPercent(config, 'affiliationLogoOpacity', 75);
+      const fade = readPercent(config, 'affiliationLogoFade', 100);
+      container.style.setProperty('--affiliation-logo-opacity', String(opacity / 100));
+      container.style.setProperty('--affiliation-logo-fade', fade + '%');
     }
 
     function applyRowElement(rowEl, racer, hasPlaces, config) {
@@ -91,7 +181,14 @@
       if (racer.hasPlaceData) {
         positionElement.textContent = racer.placeText;
       } else {
-        positionElement.textContent = `Lane ${racer.lane}`;
+        const laneLines = WebLynx.textLines(`Lane ${racer.lane}`, 'lane', racer.lane);
+        positionElement.textContent = laneLines[0];
+        if (laneLines[1]) {
+          const frenchLine = document.createElement('span');
+          frenchLine.className = 'fr-lane';
+          frenchLine.textContent = laneLines[1];
+          positionElement.appendChild(frenchLine);
+        }
       }
 
       const laneColor = resolveLaneColor(config, racer);
@@ -101,10 +198,8 @@
 
       applyTimeCell(rowEl.querySelector('.final-time'), racer, hasPlaces);
 
-      const name = racer.name || '-';
-      const affiliation = racer.affiliation || '-';
-      WebLynx.fitOverlayText(rowEl.querySelector('.racer-name'), name);
-      WebLynx.fitOverlayText(rowEl.querySelector('.affiliation'), affiliation, { minScale: 0.68 });
+      applyAffiliationLogo(rowEl, racer.affiliation);
+      fitRowText(rowEl, racer.name || '-', racer.affiliation || '-');
 
       const rosterEl = rowEl.querySelector('.roster');
       if (rosterEl) {
@@ -166,6 +261,7 @@
       }
       container.style.setProperty('--racer-count', String(Math.max(racerCount, 1)));
       container.classList.toggle('startlist-mode', !hasPlaces && racerCount > 0);
+      syncContainerLogoClass(container);
     }
 
     function rebuildBoard(container, sortedRacers, hasPlaces, config, unofficialIndicator, badge) {
@@ -175,6 +271,7 @@
       sortedRacers.forEach(function (racer) {
         container.appendChild(createResultRow(racer, hasPlaces, config));
       });
+      syncContainerLogoClass(container);
     }
 
     function syncRowsInPlace(container, racers, hasPlaces, config) {
@@ -236,10 +333,10 @@
 
     function resolveBadge(hasPlaces, racerCount) {
       if (demoResultsView || hasPlaces) {
-        return { text: 'Unofficial Results', hidden: racerCount === 0 };
+        return { text: WebLynx.bilingual('Unofficial Results', 'unofficialResults'), hidden: racerCount === 0 };
       }
       if (racerCount > 0) {
-        return { text: 'Startlist', hidden: false };
+        return { text: WebLynx.bilingual('Startlist', 'startlist'), hidden: false };
       }
       return { text: '', hidden: true };
     }
@@ -397,6 +494,7 @@
       const config = WebLynx.applyViewConfig(data);
       const unofficialIndicator = document.querySelector(badgeSelector);
       const container = getContainer();
+      applyAffiliationLogoStyle(container, config);
 
       let sortedRacers = WebLynx.sortRacersForDisplay(
         data.racers ? WebLynx.getActiveRacers(data.racers) : [],

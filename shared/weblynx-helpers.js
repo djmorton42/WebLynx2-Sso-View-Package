@@ -38,6 +38,7 @@ WebLynx.applyViewConfig = function(data) {
     WebLynx._viewConfig = data.viewConfig;
   }
   WebLynx._syncAutoUpdateInterval();
+  WebLynx._syncLanguage();
   return WebLynx._viewConfig || {};
 };
 
@@ -85,6 +86,148 @@ WebLynx.getStrokeColor = function(config, lane) {
 
 /** Shown in place of a lap count once a skater has finished, unless a view passes its own. */
 WebLynx.DEFAULT_FINISHED_TEXT = '-';
+
+/**
+ * Language
+ *
+ * The shared "language" view property picks English, French or Bilingual
+ * (default English). French text comes from shared/french-text.js; load that
+ * file before this one. A missing or empty French entry shows the English.
+ */
+WebLynx.LANGUAGES = ['english', 'french', 'bilingual'];
+
+/** The configured language: 'english', 'french' or 'bilingual'. */
+WebLynx.language = function() {
+  const cfg = WebLynx._viewConfig || {};
+  const raw = cfg.language !== undefined ? cfg.language : (WebLynx._keyValues || {}).language;
+  const value = String(raw || '').trim().toLowerCase();
+  return WebLynx.LANGUAGES.indexOf(value) >= 0 ? value : 'english';
+};
+
+/** The French entry for key, with {n} replaced by n; '' when there is none. */
+WebLynx.fr = function(key, n) {
+  const text = (window.FRENCH_TEXT && window.FRENCH_TEXT[key]) || '';
+  return n === undefined ? text : text.split('{n}').join(String(n));
+};
+
+/**
+ * The text to show for one label, as lines: [main] or, when bilingual,
+ * [english, french]. French mode shows the French alone.
+ */
+WebLynx.textLines = function(english, key, n) {
+  const french = WebLynx.fr(key, n);
+  const language = WebLynx.language();
+  if (!french || language === 'english') return [english];
+  if (language === 'french') return [french];
+  return [english, french];
+};
+
+/** One-line label: "English", "Français" or "English · Français". */
+WebLynx.bilingual = function(english, key, n) {
+  return WebLynx.textLines(english, key, n).join(' · ');
+};
+
+/** Two-line label: the French under the English when bilingual. */
+WebLynx.stackedText = function(english, key, n) {
+  return WebLynx.textLines(english, key, n).join('\n');
+};
+
+/**
+ * Fill element with lines of text: the first as plain text, each later line
+ * in a <span class="alt-line"> (its own line, styled by the view's CSS).
+ */
+WebLynx.setLines = function(element, lines) {
+  element.textContent = lines[0] || '';
+  for (let i = 1; i < lines.length; i++) {
+    const line = document.createElement('span');
+    line.className = 'alt-line';
+    line.textContent = lines[i];
+    element.appendChild(line);
+  }
+};
+
+/**
+ * Set the language of the template's fixed text. The English in the
+ * template is kept, so this can run again when the language changes:
+ *   data-fr-inline="key"   "English · Français" on one line
+ *   data-fr-stacked="key"  the French on its own line (.alt-line) under the English
+ */
+WebLynx.applyLanguage = function(root) {
+  const scope = root || document;
+  scope.querySelectorAll('[data-fr-inline], [data-fr-stacked]').forEach((el) => {
+    if (el.dataset.en === undefined) el.dataset.en = el.textContent.trim();
+    if (el.dataset.frInline) {
+      el.textContent = WebLynx.bilingual(el.dataset.en, el.dataset.frInline);
+    } else {
+      WebLynx.setLines(el, WebLynx.textLines(el.dataset.en, el.dataset.frStacked));
+    }
+  });
+  document.documentElement.lang = WebLynx.language() === 'french' ? 'fr' : 'en';
+};
+
+/** Re-apply the template text when the language property changes. */
+WebLynx._appliedLanguage = null;
+WebLynx._syncLanguage = function() {
+  const language = WebLynx.language();
+  if (language === WebLynx._appliedLanguage) return;
+  WebLynx._appliedLanguage = language;
+  WebLynx.applyLanguage();
+};
+
+/**
+ * Affiliation logos: <path><affiliation in lower case>.png, or .jpg when there is
+ * no .png. The browser can't list a folder, so each file is tried in turn; the
+ * answer is kept for the life of the page, so each affiliation is looked up once
+ * (refresh the browser source after adding a logo).
+ */
+WebLynx.AFFILIATION_LOGO_PATH = '/views/shared/logos/';
+WebLynx.AFFILIATION_LOGO_EXTENSIONS = ['png', 'jpg'];
+WebLynx._affiliationLogoUrls = new Map();     // key -> url, or '' when there is no logo
+WebLynx._affiliationLogoLookups = new Map();  // key -> Promise<url or ''>
+
+WebLynx._affiliationLogoKey = function(affiliation, path) {
+  const name = String(affiliation || '').trim().toLowerCase();
+  return name ? (path || WebLynx.AFFILIATION_LOGO_PATH) + '|' + name : '';
+};
+
+/** The logo URL ('' for none) if this affiliation has been looked up, else undefined. */
+WebLynx.getKnownAffiliationLogo = function(affiliation, path) {
+  const key = WebLynx._affiliationLogoKey(affiliation, path);
+  return key ? WebLynx._affiliationLogoUrls.get(key) : '';
+};
+
+/** Resolves to the logo URL for an affiliation, or '' when there is no logo file. */
+WebLynx.resolveAffiliationLogo = function(affiliation, path) {
+  const key = WebLynx._affiliationLogoKey(affiliation, path);
+  if (!key) {
+    return Promise.resolve('');
+  }
+  if (WebLynx._affiliationLogoLookups.has(key)) {
+    return WebLynx._affiliationLogoLookups.get(key);
+  }
+
+  const base = (path || WebLynx.AFFILIATION_LOGO_PATH)
+    + encodeURIComponent(String(affiliation).trim().toLowerCase());
+
+  function tryLoad(url) {
+    return new Promise(function(resolve) {
+      const img = new Image();
+      img.onload = function() { resolve(url); };
+      img.onerror = function() { resolve(''); };
+      img.src = url;
+    });
+  }
+
+  const lookup = WebLynx.AFFILIATION_LOGO_EXTENSIONS.reduce(function(found, ext) {
+    return found.then(function(url) { return url || tryLoad(base + '.' + ext); });
+  }, Promise.resolve('')).then(function(url) {
+    WebLynx._affiliationLogoUrls.set(key, url);
+    return url;
+  });
+
+  WebLynx._affiliationLogoLookups.set(key, lookup);
+  return lookup;
+};
 
 /** Escape text for safe insertion with innerHTML. */
 WebLynx.escapeHtml = function(text) {
@@ -227,7 +370,7 @@ WebLynx.isMissingRaceTime = function(timeSpanString) {
  */
 WebLynx.getResultsRowTimeDisplay = function(racer, options) {
   options = options || {};
-  const pendingLabel = options.pendingLabel || 'Pending';
+  const pendingLabel = options.pendingLabel || WebLynx.stackedText('Pending', 'pending');
 
   if (racer && !WebLynx.isMissingRaceTime(racer.finalTime)) {
     return { text: WebLynx.formatTime(racer.finalTime), pending: false };
@@ -910,10 +1053,10 @@ WebLynx.createLapsToGoController = function(options) {
     if (!container || !textEl) return;
 
     if (milestone === 1) {
-      textEl.textContent = 'Bell Lap';
+      textEl.textContent = WebLynx.bilingual('Bell Lap', 'bellLap');
       if (iconEl) iconEl.hidden = false;
     } else {
-      textEl.textContent = milestone + ' Laps to go';
+      textEl.textContent = WebLynx.bilingual(milestone + ' Laps to go', 'lapsToGo', milestone);
       if (iconEl) iconEl.hidden = true;
     }
 
@@ -1131,12 +1274,51 @@ WebLynx.formatRelayRosterLines = function(roster, options) {
   return lines;
 };
 
+// Text is sized by measuring it, so text sized before a web font finishes
+// loading is sized for the fallback font: too small, or clipped. Fit it again
+// whenever fonts finish loading. Font files load only once some text needs
+// them, so this can happen well after the first race is shown.
+WebLynx._fittedTextElements = new Set();
+
+WebLynx._trackFittedText = function(element) {
+  if (!document.fonts || typeof document.fonts.addEventListener !== 'function') {
+    return;
+  }
+
+  if (!WebLynx._fittedTextListening) {
+    WebLynx._fittedTextListening = true;
+    document.fonts.addEventListener('loadingdone', WebLynx._refitTextAfterFontLoad);
+  }
+
+  WebLynx._fittedTextElements.add(element);
+  if (WebLynx._fittedTextElements.size > 200) {
+    WebLynx._fittedTextElements.forEach(function(el) {
+      if (!el.isConnected) WebLynx._fittedTextElements.delete(el);
+    });
+  }
+};
+
+WebLynx._refitTextAfterFontLoad = function() {
+  WebLynx._fittedTextElements.forEach(function(element) {
+    if (!element.isConnected) {
+      WebLynx._fittedTextElements.delete(element);
+      return;
+    }
+    const args = element._fitOverlayArgs;
+    element._fitOverlayCacheKey = null;
+    WebLynx.fitOverlayText(element, args.text, args.options);
+  });
+};
+
 /**
  * Fits overlay label text inside its column: shrinks font size to stay on one line,
  * then wraps up to two lines at the minimum size if still too long.
  */
 WebLynx.fitOverlayText = function(element, text, options) {
   if (!element) return;
+
+  element._fitOverlayArgs = { text: text, options: options };
+  WebLynx._trackFittedText(element);
 
   const opts = options || {};
   const minScale = opts.minScale != null ? opts.minScale : 0.72;
@@ -1473,3 +1655,6 @@ WebLynx._syncAutoUpdateInterval = function() {
   }
   state.scheduleNext();
 };
+
+// Scripts sit at the end of <body>, so the template's fixed text is already there.
+WebLynx._syncLanguage();

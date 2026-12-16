@@ -96,7 +96,10 @@
       WebLynx.applyMeetIdentity(data);
 
       if (data.announcementMessage && data.announcementMessage.trim()) {
-        announcementElement.textContent = data.announcementMessage;
+        // Every line after the first gets the second-line style (.alt-line),
+        // like the French under the English on track_maintenance.
+        const lines = data.announcementMessage.trim().split(/\r?\n/).map((line) => line.trim());
+        WebLynx.setLines(announcementElement, lines);
         announcementElement.className = 'announcement-message';
         setAnnouncementVisible(true);
       } else {

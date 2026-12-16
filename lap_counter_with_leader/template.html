@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="/views/lap_counter_with_leader/sso-logo.png">
     <link rel="stylesheet" href="/views/shared/fonts.css">
@@ -29,6 +30,7 @@
       </div>
     </template>
 
+    <script src="/views/shared/french-text.js"></script>
     <script src="/views/shared/weblynx-helpers.js"></script>
     <script>
       const LAP_COUNTER_REFRESH_INTERVAL = WebLynx.DEFAULT_UPDATE_INTERVAL_MS;
@@ -103,7 +105,7 @@
         }
 
         // Name the lane too, so skaters can be told apart without relying on color.
-        clone.querySelector('.lane-label').textContent = `LANE ${racer.lane}`;
+        clone.querySelector('.lane-label').textContent = WebLynx.bilingual(`Lane ${racer.lane}`, 'lane', racer.lane);
 
         // Color the numbers in the lane colors; the outline is applied once sizes are known.
         lapsElement.style.color = WebLynx.getLaneColor(config, racer.lane);

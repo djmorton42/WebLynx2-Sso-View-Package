@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Video Review</title>
+    <link rel="icon" type="image/png" href="/views/video_review_in_progress/sso-logo.png">
+    <link rel="stylesheet" href="/views/shared/fonts.css">
+    <link rel="stylesheet" href="/views/video_review_in_progress/styles.css">
+  </head>
+  <!-- TEMPORARY preview bg: restore class="preview-background" on body to show background.png for local testing. -->
+  <body>
+    <main class="broadcast-overlay" aria-label="Video review overlay">
+      <header class="event-header">
+        <div class="event-copy">
+          <h1 id="meet-title"></h1>
+          <p id="event-subtitle"></p>
+        </div>
+
+        <div class="speed-line" aria-hidden="true"></div>
+
+        <img
+          class="sso-logo"
+          src="/views/video_review_in_progress/sso-logo.png"
+          alt="Speed Skating Ontario"
+        />
+      </header>
+
+      <section class="announcement" aria-live="polite">
+        <span class="announcement-label" data-fr-inline="liveUpdate">Live update</span>
+        <div class="announcement-panel">
+          <p class="announcement-message" data-fr-stacked="videoReview">Video review in progress...</p>
+        </div>
+      </section>
+
+      <footer class="partner-bar">
+        <p class="partner-heading">Thank you to<br />our partners</p>
+
+        <div class="partner-divider" aria-hidden="true"></div>
+
+        <ul class="partner-list" aria-label="Event partners">
+          <li>
+            <img
+              class="partner-logo partner-logo--cao"
+              src="/views/video_review_in_progress/sponsors/cao-white.svg"
+              alt="Coaches Association of Ontario"
+            />
+          </li>
+          <li>
+            <img
+              class="partner-logo partner-logo--csi"
+              src="/views/video_review_in_progress/sponsors/csi-white.svg"
+              alt="Canadian Sport Institute Ontario"
+            />
+          </li>
+          <li>
+            <img
+              class="partner-logo partner-logo--nagano"
+              src="/views/video_review_in_progress/sponsors/nagano-white.png"
+              alt="Nagano"
+            />
+          </li>
+          <li>
+            <img
+              class="partner-logo partner-logo--ontario"
+              src="/views/video_review_in_progress/sponsors/ontario-white.svg"
+              alt="Government of Ontario"
+            />
+          </li>
+        </ul>
+      </footer>
+    </main>
+
+    <script src="/views/shared/french-text.js"></script>
+    <script src="/views/shared/weblynx-helpers.js"></script>
+    <script>
+      function updateMeetIdentity() {
+        WebLynx.updateRaceData((data, error) => {
+          if (error) {
+            console.error('Error fetching race data:', error);
+            return;
+          }
+          WebLynx.applyMeetIdentity(data);
+        });
+      }
+
+      WebLynx.startAutoUpdate(updateMeetIdentity, WebLynx.DEFAULT_UPDATE_INTERVAL_MS, 'place', 'slowUpdateInterval');
+    </script>
+  </body>
+</html>
