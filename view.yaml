@@ -147,7 +147,7 @@ properties:
 - key: affiliationLogoOpacity
   type: integer
   value: 75
-  help: 'Start list and results views. How strongly the affiliation logo (e.g. province flag) shows behind each card, from 0 (hidden) to 100 (solid).'
+  help: 'Start list and results views. How strongly the affiliation logo (e.g. club logo) shows behind each card, from 0 (hidden) to 100 (solid).'
 - key: affiliationLogoFade
   type: integer
   value: 100
