@@ -2,118 +2,153 @@ properties:
 - key: laneColorNames.1
   type: string
   value: Yellow
+  help: 'Name of lane 1''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.2
   type: string
   value: Black
+  help: 'Name of lane 2''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.3
   type: string
   value: Light Blue
+  help: 'Name of lane 3''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.4
   type: string
   value: Red
+  help: 'Name of lane 4''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.5
   type: string
   value: White
+  help: 'Name of lane 5''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.6
   type: string
   value: Royal Blue
+  help: 'Name of lane 6''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.7
   type: string
   value: Grey
+  help: 'Name of lane 7''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.8
   type: string
   value: Pink
+  help: 'Name of lane 8''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.9
   type: string
   value: Orange
+  help: 'Name of lane 9''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColorNames.10
   type: string
   value: Green
+  help: 'Name of lane 10''s colour. Relay views find this name in a team''s name (e.g. "Team Light Blue") to colour the team''s card.'
 - key: laneColors.1
   type: color
   value: '#ffff00'
+  help: 'Colour for lane 1: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.2
   type: color
   value: '#000000'
+  help: 'Colour for lane 2: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.3
   type: color
   value: '#00ffff'
+  help: 'Colour for lane 3: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.4
   type: color
   value: '#ff0000'
+  help: 'Colour for lane 4: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.5
   type: color
   value: '#ffffff'
+  help: 'Colour for lane 5: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.6
   type: color
   value: '#000080'
+  help: 'Colour for lane 6: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.7
   type: color
   value: '#808080'
+  help: 'Colour for lane 7: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.8
   type: color
   value: '#ffc0cb'
+  help: 'Colour for lane 8: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.9
   type: color
   value: '#ffa500'
+  help: 'Colour for lane 9: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneColors.10
   type: color
   value: '#008000'
+  help: 'Colour for lane 10: the lane marker on start lists and overlays, and the digits on the lap counter.'
 - key: laneStrokeColors.1
   type: color
   value: '#000000'
+  help: 'Outline colour for lane 1''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.2
   type: color
   value: '#ffffff'
+  help: 'Outline colour for lane 2''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.3
   type: color
   value: '#000000'
+  help: 'Outline colour for lane 3''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.4
   type: color
   value: '#ffffff'
+  help: 'Outline colour for lane 4''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.5
   type: color
   value: '#000000'
+  help: 'Outline colour for lane 5''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.6
   type: color
   value: '#ffffff'
+  help: 'Outline colour for lane 6''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.7
   type: color
   value: '#ffffff'
+  help: 'Outline colour for lane 7''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.8
   type: color
   value: '#000000'
+  help: 'Outline colour for lane 8''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.9
   type: color
   value: '#000000'
+  help: 'Outline colour for lane 9''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: laneStrokeColors.10
   type: color
   value: '#ffffff'
+  help: 'Outline colour for lane 10''s digits on the lap counter. Pick one that contrasts with the lane colour.'
 - key: fastUpdateInterval
   type: integer
   value: 50
+  help: 'How often the race overlays and video review overlay ask for new race data, in milliseconds. Lower is smoother but busier.'
 - key: slowUpdateInterval
   type: integer
   value: 500
+  help: 'How often the start list, results, announcement and other slower views ask for new data, in milliseconds.'
 - key: defaultLaneColor
   type: color
   value: '#333333'
+  help: 'Colour used when a lane has no colour set, or a relay team''s name contains no colour name.'
 - key: defaultStrokeColor
   type: color
   value: '#ffffff'
+  help: 'Lap counter digit outline used when a lane has no outline colour set.'
 - key: videoDelayMs
   type: integer
   value: 0
+  help: 'Race overlays only. Holds the overlay back by this many milliseconds to match a delayed camera feed (e.g. an HDMI encoder). 0 is live; at most 30000.'
 - key: language
   type: enum
   options: [English, French, Bilingual]
   value: English
-  help: Language of the views' labels. Bilingual shows the French beside or under the English. French text is in shared/french-text.js.
+  help: 'Language of the views'' labels: English, French, or Bilingual (French beside or under the English). Announcement text is shown as typed. French wording is in shared/french-text.js.'
 - key: affiliationLogoOpacity
   type: integer
   value: 75
-  help: Start list and results views. Opacity of the affiliation logo (flag) behind each card, 0-100 (%).
+  help: 'Start list and results views. How strongly the affiliation logo (e.g. province flag) shows behind each card, from 0 (hidden) to 100 (solid).'
 - key: affiliationLogoFade
   type: integer
   value: 100
-  help: Start list and results views. How much of the affiliation logo, from its left edge, fades in, 0-100 (%). 0 shows it with no fade.
+  help: 'Start list and results views. How much of the affiliation logo fades in from its left edge, 0-100 (%). 100 fades across the whole logo; 0 shows it with a hard edge.'
