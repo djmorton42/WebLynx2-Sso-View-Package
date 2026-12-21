@@ -176,9 +176,12 @@ WebLynx._syncLanguage = function() {
 
 /**
  * Affiliation logos: <path><affiliation in lower case>.png, or .jpg when there is
- * no .png. The browser can't list a folder, so each file is tried in turn; the
- * answer is kept for the life of the page, so each affiliation is looked up once
- * (refresh the browser source after adding a logo).
+ * no .png. When there is no file under the exact name, the name is tried again with
+ * periods turned into spaces and runs of spaces made single, so "St. Lawrence",
+ * "St Lawrence" and "St.Lawrence" all find "st lawrence.png".
+ * The browser can't list a folder, so each file is tried in turn; the answer is
+ * kept for the life of the page, so each affiliation is looked up once (refresh the
+ * browser source after adding a logo).
  */
 WebLynx.AFFILIATION_LOGO_PATH = '/views/shared/logos/';
 WebLynx.AFFILIATION_LOGO_EXTENSIONS = ['png', 'jpg'];
@@ -188,6 +191,20 @@ WebLynx._affiliationLogoLookups = new Map();  // key -> Promise<url or ''>
 WebLynx._affiliationLogoKey = function(affiliation, path) {
   const name = String(affiliation || '').trim().toLowerCase();
   return name ? (path || WebLynx.AFFILIATION_LOGO_PATH) + '|' + name : '';
+};
+
+/**
+ * The logo file names to try for an affiliation, without the extension: the exact
+ * name in lower case, then (if different) the same with periods turned into spaces
+ * and runs of spaces made single.
+ */
+WebLynx.affiliationLogoNames = function(affiliation) {
+  const exact = String(affiliation || '').trim().toLowerCase();
+  if (!exact) {
+    return [];
+  }
+  const loose = exact.replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+  return loose && loose !== exact ? [exact, loose] : [exact];
 };
 
 /** The logo URL ('' for none) if this affiliation has been looked up, else undefined. */
@@ -206,8 +223,13 @@ WebLynx.resolveAffiliationLogo = function(affiliation, path) {
     return WebLynx._affiliationLogoLookups.get(key);
   }
 
-  const base = (path || WebLynx.AFFILIATION_LOGO_PATH)
-    + encodeURIComponent(String(affiliation).trim().toLowerCase());
+  const folder = path || WebLynx.AFFILIATION_LOGO_PATH;
+  const urls = [];
+  WebLynx.affiliationLogoNames(affiliation).forEach(function(name) {
+    WebLynx.AFFILIATION_LOGO_EXTENSIONS.forEach(function(ext) {
+      urls.push(folder + encodeURIComponent(name) + '.' + ext);
+    });
+  });
 
   function tryLoad(url) {
     return new Promise(function(resolve) {
@@ -218,8 +240,8 @@ WebLynx.resolveAffiliationLogo = function(affiliation, path) {
     });
   }
 
-  const lookup = WebLynx.AFFILIATION_LOGO_EXTENSIONS.reduce(function(found, ext) {
-    return found.then(function(url) { return url || tryLoad(base + '.' + ext); });
+  const lookup = urls.reduce(function(found, url) {
+    return found.then(function(foundUrl) { return foundUrl || tryLoad(url); });
   }, Promise.resolve('')).then(function(url) {
     WebLynx._affiliationLogoUrls.set(key, url);
     return url;
