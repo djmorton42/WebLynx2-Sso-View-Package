@@ -1,7 +1,7 @@
 /*
  * Title view: transparent, shown over a title card image in OBS (1920x1080).
- * The layout matches the Neo Jr title cards for now; revisit it once there is an SSO title card.
- * The announcement sits in the red band above the photo, between the two white diagonal stripes.
+ * Revisit the layout once there is an SSO title card.
+ * The announcement is centred across the screen at the top (announcement-offset-x and announcement-top in view.yaml move it).
  * The clock sits in the red corner at the bottom left.
  * The slants match the stripes in the images: 0.33 px across for each px down (about 18.3 degrees).
  */
@@ -14,8 +14,9 @@
   --edge-light: rgba(255, 255, 255, 0.44);
   --panel-ring: rgba(0, 0, 0, 0.4);
   --slant: -18.26deg; /* tan = 0.33, the slope of the white stripes */
-  --band-center-x: 850px; /* middle of the red band above the photo */
   --band-max-width: 900px; /* fits between the stripes in every title card */
+  --announcement-offset-x: 0px; /* from the screen centre; set from announcement-offset-x in view.yaml */
+  --announcement-top: 62px; /* set from announcement-top in view.yaml */
   --condensed: "Roboto Condensed", "Arial Narrow", "Aptos Narrow", Arial, sans-serif;
 }
 
@@ -49,8 +50,8 @@ body {
 
 .announcement {
   position: absolute;
-  top: 62px; /* one line is centred in the band; more lines grow down over the photo */
-  left: var(--band-center-x);
+  top: var(--announcement-top); /* more lines grow downward from here */
+  left: calc(50% + var(--announcement-offset-x));
   width: max-content;
   max-width: var(--band-max-width);
   transform: translateX(-50%);

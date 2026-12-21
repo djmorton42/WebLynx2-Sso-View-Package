@@ -21,16 +21,43 @@
     });
   }
 
-  /** Seconds added to local time for display (from announcements view.yaml venue-clock-skew). */
-  function getVenueClockSkewSeconds() {
+  /** A number from the view's properties; the fallback when it is missing or not a number. */
+  function getNumberProperty(key, fallback = 0) {
     const cfg = WebLynx._viewConfig || {};
     const kv = WebLynx._keyValues || {};
-    const raw = cfg['venue-clock-skew'] ?? kv['venue-clock-skew'];
+    const raw = cfg[key] ?? kv[key];
     if (raw === undefined || raw === null || raw === '') {
-      return 0;
+      return fallback;
     }
-    const seconds = Number(raw);
-    return Number.isFinite(seconds) ? seconds : 0;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : fallback;
+  }
+
+  /** Seconds added to local time for display (from announcements view.yaml venue-clock-skew). */
+  function getVenueClockSkewSeconds() {
+    return getNumberProperty('venue-clock-skew');
+  }
+
+  /**
+   * Places the announcement from announcement-offset-x (pixels from the screen centre)
+   * and announcement-top (pixels from the top), both in the title view.yaml.
+   * Sets CSS variables that only views using them (the title view) read; a missing
+   * property leaves the stylesheet's default in place.
+   */
+  function applyAnnouncementPosition() {
+    const style = document.documentElement.style;
+    const placements = [
+      ['announcement-offset-x', '--announcement-offset-x'],
+      ['announcement-top', '--announcement-top']
+    ];
+    placements.forEach(([key, cssVariable]) => {
+      const pixels = getNumberProperty(key, null);
+      if (pixels === null) {
+        style.removeProperty(cssVariable);
+      } else {
+        style.setProperty(cssVariable, pixels + 'px');
+      }
+    });
   }
 
   function venueClockDate(now) {
@@ -94,6 +121,7 @@
 
       WebLynx.applyViewConfig(data);
       WebLynx.applyMeetIdentity(data);
+      applyAnnouncementPosition();
 
       if (data.announcementMessage && data.announcementMessage.trim()) {
         // Every line after the first gets the second-line style (.alt-line),

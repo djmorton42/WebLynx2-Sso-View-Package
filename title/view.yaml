@@ -3,3 +3,11 @@ properties:
   type: integer
   value: 0
   help: 'Seconds to add to this computer''s clock so the on-screen clock matches the arena''s. Arena 2 minutes ahead: 120. Arena behind: a negative number.'
+- key: announcement-offset-x
+  type: integer
+  value: 0
+  help: 'Where the live update announcement sits across the screen, in pixels from the centre of the 1920x1080 screen. 0 centres it. Positive moves it right, negative moves it left.'
+- key: announcement-top
+  type: integer
+  value: 62
+  help: 'Distance in pixels from the top of the 1920x1080 screen to the top of the live update announcement. Larger numbers move it down. A second line grows downward from here.'
