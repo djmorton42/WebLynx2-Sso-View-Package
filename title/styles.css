@@ -1,6 +1,6 @@
 /*
  * Title view: transparent, shown over a title card image in OBS (1920x1080).
- * The layout matches the Neo Jr title cards for now; revisit it once there is an SSO title card.
+ * Revisit the layout once there is an SSO title card.
  * The announcement is centred across the screen at the top (announcement-offset-x and announcement-top in view.yaml move it).
  * The clock sits in the red corner at the bottom left.
  * The slants match the stripes in the images: 0.33 px across for each px down (about 18.3 degrees).
