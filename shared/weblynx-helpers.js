@@ -326,29 +326,64 @@ WebLynx.extractColorNameFromRacerName = function(config, racerName) {
  * Time Formatting Functions
  */
 
-WebLynx.formatTime = function(timeSpanString) {
-  if (!timeSpanString) return '00:00.000';
+/** Decimals shown on recorded race times when timePrecision is unset. */
+WebLynx.DEFAULT_TIME_PRECISION = 3;
+
+/**
+ * Decimals to show on recorded race times (splits, finish times, results), 1-4.
+ * Comes from the shared timePrecision view property. The running race clock keeps tenths.
+ * @param {object} [config] viewConfig; defaults to the last applied one
+ * @returns {number}
+ */
+WebLynx.getTimePrecision = function(config) {
+  const cfg = config || WebLynx._viewConfig || {};
+  let value = parseInt(cfg.timePrecision, 10);
+  if (!Number.isFinite(value)) {
+    value = parseInt((WebLynx._keyValues || {}).timePrecision, 10);
+  }
+  if (!Number.isFinite(value)) {
+    return WebLynx.DEFAULT_TIME_PRECISION;
+  }
+  return Math.min(4, Math.max(1, value));
+};
+
+/** Zero time at the configured precision, e.g. 00:00.000. */
+WebLynx.zeroTimeText = function(precision) {
+  const digits = precision || WebLynx.getTimePrecision();
+  return '00:00.' + '0'.repeat(digits);
+};
+
+/** Placeholder for a time not yet known, e.g. --:--.--- at the configured precision. */
+WebLynx.missingTimeText = function(precision) {
+  const digits = precision || WebLynx.getTimePrecision();
+  return '--:--.' + '-'.repeat(digits);
+};
+
+/**
+ * Formats a FinishLynx TimeSpan string (HH:mm:ss.fffffff) as MM:SS.fff, truncated
+ * (never rounded) to the timePrecision view property's number of decimals.
+ * @param {string} timeSpanString
+ * @param {number} [precision] decimals, 1-4; defaults to the timePrecision view property
+ */
+WebLynx.formatTime = function(timeSpanString, precision) {
+  const digits = precision || WebLynx.getTimePrecision();
+  if (!timeSpanString) return WebLynx.zeroTimeText(digits);
 
   const parts = timeSpanString.split(':');
-  if (parts.length !== 3) return '00:00.000';
+  if (parts.length !== 3) return WebLynx.zeroTimeText(digits);
 
   const hours = parseInt(parts[0]) || 0;
   const minutes = parseInt(parts[1]) || 0;
   const secondsParts = parts[2].split('.');
   const seconds = parseInt(secondsParts[0]) || 0;
 
-  let milliseconds = 0;
-  if (secondsParts[1]) {
-    const fractionalPart = secondsParts[1].padEnd(7, '0');
-    milliseconds = Math.floor(parseInt(fractionalPart.substring(0, 3)) || 0);
-  }
+  const fraction = (secondsParts[1] || '').replace(/\D/g, '').padEnd(7, '0').substring(0, digits);
 
   const totalMinutes = hours * 60 + minutes;
   const formattedMinutes = totalMinutes.toString().padStart(2, '0');
   const formattedSeconds = seconds.toString().padStart(2, '0');
-  const formattedMilliseconds = milliseconds.toString().padStart(3, '0');
 
-  return `${formattedMinutes}:${formattedSeconds}.${formattedMilliseconds}`;
+  return `${formattedMinutes}:${formattedSeconds}.${fraction}`;
 };
 
 /**
@@ -1236,6 +1271,86 @@ WebLynx.formatRaceTimeFromMs = function(totalMs) {
   const displayMinutes = hoursComponent * 60 + minutesComponent;
 
   return `${String(displayMinutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
+};
+
+/**
+ * Lap speed (race_overlay)
+ *
+ * The lapSpeedDisplay view property is Off, "On (111m track)" or "On (100m track)".
+ * When on, the overlay alternates each skater's last lap time with the speed it
+ * implies, switching every lapSpeedRotationSeconds.
+ */
+WebLynx.LAP_SPEED_TRACKS = [
+  { pattern: /111/, meters: 111.12 },
+  { pattern: /100/, meters: 100 }
+];
+
+WebLynx.DEFAULT_LAP_SPEED_ROTATION_SECONDS = 3;
+
+/**
+ * Track length in metres for the lapSpeedDisplay setting, or null when speed is off.
+ * The 111m option uses the standard short track lap of 111.12 m.
+ * @param {object} [config]
+ * @returns {number|null}
+ */
+WebLynx.getLapSpeedTrackMeters = function(config) {
+  const cfg = config || WebLynx._viewConfig || {};
+  const raw = cfg.lapSpeedDisplay !== undefined ? cfg.lapSpeedDisplay : (WebLynx._keyValues || {}).lapSpeedDisplay;
+  const value = String(raw == null ? '' : raw).trim();
+  if (!/^on\b/i.test(value)) {
+    return null;
+  }
+  const track = WebLynx.LAP_SPEED_TRACKS.find(t => t.pattern.test(value));
+  return track ? track.meters : null;
+};
+
+/** Seconds each of lap time and speed stays on screen; at least 1. */
+WebLynx.getLapSpeedRotationSeconds = function(config) {
+  const cfg = config || WebLynx._viewConfig || {};
+  let value = Number(cfg.lapSpeedRotationSeconds);
+  if (!Number.isFinite(value) || value <= 0) {
+    value = Number((WebLynx._keyValues || {}).lapSpeedRotationSeconds);
+  }
+  if (!Number.isFinite(value) || value <= 0) {
+    return WebLynx.DEFAULT_LAP_SPEED_ROTATION_SECONDS;
+  }
+  return Math.max(1, value);
+};
+
+/**
+ * Speed in km/h over the skater's last lap, or null when it can't be trusted.
+ * The first split is skipped: in a half-lap race (500m, 1500m) it covers only part of a lap.
+ * @param {object} racer race-data racer with lastSplitTime and cumulativeSplitTime
+ * @param {number} trackMeters
+ * @returns {number|null}
+ */
+WebLynx.getLapSpeedKmh = function(racer, trackMeters) {
+  if (!racer || !Number.isFinite(trackMeters) || trackMeters <= 0) {
+    return null;
+  }
+  const lapMs = WebLynx.parseRaceTimeToMs(racer.lastSplitTime);
+  const totalMs = WebLynx.parseRaceTimeToMs(racer.cumulativeSplitTime);
+  if (!lapMs || lapMs <= 0 || !totalMs || totalMs - lapMs < 1) {
+    return null;
+  }
+  return (trackMeters / (lapMs / 1000)) * 3.6;
+};
+
+/** e.g. "41.3 km/h" */
+WebLynx.formatSpeedKmh = function(kmh) {
+  return `${kmh.toFixed(1)} km/h`;
+};
+
+/**
+ * True during the half of the rotation that shows speed. Driven by the wall clock so
+ * every skater's card switches together.
+ * @param {number} rotationSeconds
+ * @param {number} [nowMs]
+ */
+WebLynx.isLapSpeedPhase = function(rotationSeconds, nowMs) {
+  const periodMs = rotationSeconds * 1000;
+  const now = nowMs != null ? nowMs : Date.now();
+  return Math.floor(now / periodMs) % 2 === 1;
 };
 
 /** Sets textContent only when the value changes (avoids redundant paints). */

@@ -1,0 +1,10 @@
+properties:
+- key: lapSpeedDisplay
+  type: enum
+  options: ['Off', 'On (111m track)', 'On (100m track)']
+  value: 'Off'
+  help: 'Alternate each skater''s last lap time with their speed over that lap, in km/h. Pick the track length the speed is worked out from; the 111m option uses the standard 111.12 m lap. A skater''s first split never shows a speed, since in a 500m or 1500m it covers only part of a lap.'
+- key: lapSpeedRotationSeconds
+  type: integer
+  value: 3
+  help: 'With lap speed on, how many seconds the lap time shows before switching to the speed, and the speed before switching back. At least 1.'

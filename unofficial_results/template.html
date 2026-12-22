@@ -59,38 +59,10 @@
       let raceList = [];
       let cyclingInterval = null;
 
+      // finishTime is a TimeSpan (HH:mm:ss.fffffff); shown at the shared timePrecision.
       function formatTime(timeString) {
-        if (!timeString) return '--:--.---';
-        
-        // Handle TimeSpan format or formatted time string
-        if (timeString.includes(':')) {
-          // Already formatted or TimeSpan format
-          const parts = timeString.split(':');
-          if (parts.length === 3) {
-            // TimeSpan format HH:mm:ss.fffffff
-            const hours = parseInt(parts[0]) || 0;
-            const minutes = parseInt(parts[1]) || 0;
-            const secondsParts = parts[2].split('.');
-            const seconds = parseInt(secondsParts[0]) || 0;
-            const milliseconds = secondsParts[1] ? parseInt(secondsParts[1].substring(0, 3)) || 0 : 0;
-            
-            const totalMinutes = hours * 60 + minutes;
-            return `${totalMinutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`;
-          } else if (parts.length === 2) {
-            // Already in mm:ss.fff format
-            return timeString;
-          }
-        }
-        
-        // Try to parse as seconds
-        const seconds = parseFloat(timeString);
-        if (!isNaN(seconds)) {
-          const mins = Math.floor(seconds / 60);
-          const secs = seconds % 60;
-          const ms = Math.floor((secs % 1) * 1000);
-          return `${mins.toString().padStart(2, '0')}:${Math.floor(secs).toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}`;
-        }
-        
+        if (!timeString) return WebLynx.missingTimeText();
+        if (timeString.split(':').length === 3) return WebLynx.formatTime(timeString);
         return timeString;
       }
 
@@ -123,7 +95,7 @@
           // For special positions like DNF, DNS, don't show time
           timeElement.style.display = 'none';
         } else {
-          timeElement.textContent = '--:--.---';
+          timeElement.textContent = WebLynx.missingTimeText();
           timeElement.style.display = 'block';
         }
         

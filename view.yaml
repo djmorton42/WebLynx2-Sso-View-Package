@@ -152,3 +152,8 @@ properties:
   type: integer
   value: 100
   help: 'Start list and results views. How much of the affiliation logo fades in from its left edge, 0-100 (%). 100 fades across the whole logo; 0 shows it with a hard edge.'
+- key: timePrecision
+  type: enum
+  options: ['1', '2', '3', '4']
+  value: '3'
+  help: 'Decimals shown on recorded times in the start list and results, race overlay lap times, race summary and unofficial results views. Times are cut, not rounded: 41.2389 at 2 decimals shows 41.23. The running race clock always shows tenths.'
