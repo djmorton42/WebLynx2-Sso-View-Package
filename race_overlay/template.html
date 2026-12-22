@@ -53,12 +53,75 @@
       window.testLapsToGo = lapsToGo.testLapsToGo;
       window.testBellLap = lapsToGo.testBellLap;
 
+      // Last lap time, alternating with the speed it implies when lapSpeedDisplay is on.
+      function updateSplitTime(el, racer, config) {
+        const trackMeters = WebLynx.getLapSpeedTrackMeters(config);
+        const kmh = trackMeters ? WebLynx.getLapSpeedKmh(racer, trackMeters) : null;
+        const showSpeed = kmh !== null && WebLynx.isLapSpeedPhase(WebLynx.getLapSpeedRotationSeconds(config));
+        const text = showSpeed ? WebLynx.formatSpeedKmh(kmh) : WebLynx.formatTime(racer.lastSplitTime);
+        splitFade.show(el, text, showSpeed);
+      }
+
+      // Cross-fades a split cell when it switches between lap time and speed. A new lap time
+      // within the same mode is swapped in at once. Driven by performance.now(), not a CSS
+      // transition, because OBS runs CSS animation time faster than real time.
+      const splitFade = (function() {
+        const FADE_MS = 300;
+        const states = new Map();
+        let frameId = 0;
+
+        function apply(el, state) {
+          el.classList.toggle('is-speed', state.isSpeed);
+          WebLynx.setTextIfChanged(el, state.text);
+        }
+
+        function tick() {
+          frameId = 0;
+          const now = performance.now();
+          states.forEach(function(state, el) {
+            if (state.fadeStart == null) return;
+            if (!el.isConnected) {
+              states.delete(el);
+              return;
+            }
+            const t = Math.min(1, Math.max(0, (now - state.fadeStart) / FADE_MS));
+            if (t >= 0.5) apply(el, state);
+            el.style.opacity = t >= 1 ? '' : String(Math.abs(1 - 2 * t));
+            if (t >= 1) state.fadeStart = null;
+          });
+          let fading = false;
+          states.forEach(function(state) { if (state.fadeStart != null) fading = true; });
+          if (fading) frameId = requestAnimationFrame(tick);
+        }
+
+        function show(el, text, isSpeed) {
+          let state = states.get(el);
+          if (!state) {
+            state = { text: text, isSpeed: isSpeed, fadeStart: null };
+            states.set(el, state);
+            apply(el, state);
+            return;
+          }
+          const modeChanged = state.isSpeed !== isSpeed;
+          state.text = text;
+          state.isSpeed = isSpeed;
+          if (modeChanged && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            state.fadeStart = performance.now();
+            if (!frameId) frameId = requestAnimationFrame(tick);
+          } else if (state.fadeStart == null) {
+            apply(el, state);
+          }
+        }
+
+        return { show: show };
+      })();
+
       function updateRacerBlock(block, racer, context) {
         const { raceStatus, halfLapModeEnabled, config } = context;
         block.querySelector('.lane-color').style.backgroundColor = WebLynx.getLaneColor(config, racer.lane);
         WebLynx.fitOverlayText(block.querySelector('.racer-name'), racer.name || '-');
         WebLynx.fitOverlayText(block.querySelector('.affiliation'), racer.affiliation || '-', { minScale: 0.68 });
-        block.querySelector('.split-time').textContent = WebLynx.formatTime(racer.lastSplitTime);
+        updateSplitTime(block.querySelector('.split-time'), racer, config);
         WebLynx.setLapCountElement(
           block.querySelector('.lap-count'),
           racer.delayedLapsRemaining,

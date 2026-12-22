@@ -305,6 +305,11 @@ body.preview-background {
   text-transform: uppercase;
 }
 
+/* "km/h" stays lower case when the lap speed is showing. */
+.split-time.is-speed {
+  text-transform: none;
+}
+
 .lap-count {
   min-width: clamp(34px, 2.6vw, 42px);
   padding: clamp(4px, 0.45vh, 6px) clamp(6px, 0.5vw, 8px);
