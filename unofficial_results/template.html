@@ -78,7 +78,7 @@
         }
         
         clone.querySelector('.racer-name').textContent = racer.name || '-';
-        clone.querySelector('.affiliation').textContent = racer.affiliation || '-';
+        clone.querySelector('.affiliation').textContent = WebLynx.affiliationText(racer.affiliation);
         const rosterEl = clone.querySelector('.roster');
         const rosterText = WebLynx.formatRelayRoster(racer.roster);
         if (rosterEl) {

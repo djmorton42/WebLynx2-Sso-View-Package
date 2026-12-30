@@ -61,7 +61,7 @@
         block.querySelector('.lane-color').style.backgroundColor =
           WebLynx.getLaneColorFromRacerName(config, racer.name);
         WebLynx.fitOverlayText(block.querySelector('.racer-name'), racer.name || '-');
-        WebLynx.fitOverlayText(block.querySelector('.affiliation'), racer.affiliation || '-', { minScale: 0.68 });
+        WebLynx.fitAffiliation(block.querySelector('.affiliation'), racer.affiliation);
         const rosterEl = block.querySelector('.roster');
         if (rosterEl) {
           const rosterOptions = { lastNameOnly: true };

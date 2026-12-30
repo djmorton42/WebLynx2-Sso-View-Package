@@ -175,6 +175,23 @@ WebLynx._syncLanguage = function() {
 };
 
 /**
+ * The affiliation to show for a racer, or '' when none is set. WebLynx sends
+ * "Unknown" when the affiliation is blank in the FinishLynx data.
+ */
+WebLynx.affiliationText = function(affiliation) {
+  const text = String(affiliation || '').trim();
+  return text.toLowerCase() === 'unknown' ? '' : text;
+};
+
+/** Fits a racer's affiliation into element, leaving it empty when none is set. */
+WebLynx.fitAffiliation = function(element, affiliation) {
+  WebLynx.fitOverlayText(element, WebLynx.affiliationText(affiliation), {
+    minScale: 0.68,
+    allowEmpty: true
+  });
+};
+
+/**
  * Affiliation logos: <path><affiliation in lower case>.png, or .jpg when there is
  * no .png. When there is no file under the exact name, the name is tried again with
  * periods turned into spaces and runs of spaces made single, so "St. Lawrence",
@@ -1460,7 +1477,16 @@ WebLynx.fitOverlayText = function(element, text, options) {
   const opts = options || {};
   const minScale = opts.minScale != null ? opts.minScale : 0.72;
   const maxLines = opts.maxLines != null ? opts.maxLines : 2;
-  const value = text || '-';
+  const value = text || (opts.allowEmpty ? '' : '-');
+
+  if (!value) {
+    element.textContent = '';
+    element.classList.remove('fit-text--wrap');
+    element.style.display = '';
+    element._fitOverlayCacheKey = null;
+    return;
+  }
+
   const width = element.clientWidth;
 
   if (width <= 0) {

@@ -45,7 +45,7 @@
         const { config } = context;
         block.querySelector('.lane-color').style.backgroundColor =
           WebLynx.getLaneColor(config, racer.lane);
-        WebLynx.fitOverlayText(block.querySelector('.affiliation'), racer.affiliation || '-', { minScale: 0.68 });
+        WebLynx.fitAffiliation(block.querySelector('.affiliation'), racer.affiliation);
       }
 
       // Created once so the delay buffer persists across polls. Opts this view in to the shared videoDelayMs.

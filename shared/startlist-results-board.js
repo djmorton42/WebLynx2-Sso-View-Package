@@ -94,7 +94,7 @@
     function fitRowText(rowEl, name, affiliation) {
       rowEl._fitText = { name: name, affiliation: affiliation };
       WebLynx.fitOverlayText(rowEl.querySelector('.racer-name'), name);
-      WebLynx.fitOverlayText(rowEl.querySelector('.affiliation'), affiliation, { minScale: 0.68 });
+      WebLynx.fitAffiliation(rowEl.querySelector('.affiliation'), affiliation);
     }
 
     function syncContainerLogoClass(container) {
@@ -126,7 +126,7 @@
         return;
       }
 
-      const name = String(affiliation || '').trim();
+      const name = WebLynx.affiliationText(affiliation);
       rowEl.dataset.logoAffiliation = name;
 
       const known = WebLynx.getKnownAffiliationLogo(name, affiliationLogoPath);
@@ -199,7 +199,7 @@
       applyTimeCell(rowEl.querySelector('.final-time'), racer, hasPlaces);
 
       applyAffiliationLogo(rowEl, racer.affiliation);
-      fitRowText(rowEl, racer.name || '-', racer.affiliation || '-');
+      fitRowText(rowEl, racer.name || '-', racer.affiliation);
 
       const rosterEl = rowEl.querySelector('.roster');
       if (rosterEl) {
