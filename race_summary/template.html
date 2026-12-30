@@ -58,7 +58,7 @@
         const { data, config } = context;
         row.querySelector('.lane-color').style.backgroundColor = WebLynx.getLaneColor(config, racer.lane);
         row.querySelector('.racer-name').textContent = racer.name || '-';
-        row.querySelector('.affiliation').textContent = racer.affiliation || '-';
+        row.querySelector('.affiliation').textContent = WebLynx.affiliationText(racer.affiliation);
 
         const raceStatus = data ? data.status : null;
         const halfLapModeEnabled = data ? (data.halfLapModeEnabled || false) : false;

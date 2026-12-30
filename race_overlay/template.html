@@ -120,7 +120,7 @@
         const { raceStatus, halfLapModeEnabled, config } = context;
         block.querySelector('.lane-color').style.backgroundColor = WebLynx.getLaneColor(config, racer.lane);
         WebLynx.fitOverlayText(block.querySelector('.racer-name'), racer.name || '-');
-        WebLynx.fitOverlayText(block.querySelector('.affiliation'), racer.affiliation || '-', { minScale: 0.68 });
+        WebLynx.fitAffiliation(block.querySelector('.affiliation'), racer.affiliation);
         updateSplitTime(block.querySelector('.split-time'), racer, config);
         WebLynx.setLapCountElement(
           block.querySelector('.lap-count'),
