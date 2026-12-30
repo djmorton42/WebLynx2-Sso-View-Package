@@ -111,7 +111,7 @@ body.preview-background {
 
 .header-main {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--header-logo-gap);
   min-width: 0;
